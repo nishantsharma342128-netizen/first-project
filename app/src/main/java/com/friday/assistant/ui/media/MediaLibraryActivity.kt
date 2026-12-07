@@ -50,6 +50,7 @@ class MediaLibraryActivity : BaseFridayActivity() {
         findViewById<Button>(R.id.searchMoviesButton).setOnClickListener { mode = "movies"; search() }
         findViewById<Button>(R.id.stopMediaButton).setOnClickListener { stopPlayback() }
         findViewById<Button>(R.id.browsePhoneMusicButton).setOnClickListener { requestLocalSongs() }
+        findViewById<Button>(R.id.openNativeVideoPlayerButton).setOnClickListener { startActivity(Intent(this, KarenVideoPlayerActivity::class.java).putExtra(KarenVideoPlayerActivity.EXTRA_PICK, true)) }
         status.text = "Search openly licensed music and public-domain / Creative Commons films."
         mode = intent.getStringExtra(EXTRA_MODE)?.takeIf { it == "audio" || it == "movies" } ?: "audio"
         val voiceQuery = intent.getStringExtra(EXTRA_QUERY).orEmpty()
