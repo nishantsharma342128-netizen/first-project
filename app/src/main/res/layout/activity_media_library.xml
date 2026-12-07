@@ -8,6 +8,7 @@
 <com.google.android.material.button.MaterialButton android:id="@+id/searchMusicButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:text="Search Music"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/searchMoviesButton" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Search Movies"/>
 </LinearLayout>
+<com.google.android.material.button.MaterialButton android:id="@+id/openNativeVideoPlayerButton" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Open KAREN Cinema Player" />
 <com.google.android.material.button.MaterialButton android:id="@+id/browsePhoneMusicButton" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Browse Phone Songs" />
 <com.google.android.material.button.MaterialButton android:id="@+id/stopMediaButton" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stop Playback"/>
 <TextView android:id="@+id/mediaStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="12dp" android:textColor="@color/friday_text_secondary" android:textSize="12sp"/>
