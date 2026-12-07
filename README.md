@@ -1,4 +1,4 @@
-# FRIDAY OS v2.0 — Autonomous Personal AI Assistant (Android)
+# KAREN AI — Personal Android Assistant
 
 A fresh, modular native Android application written in **Kotlin + XML + Material 3 + Room + DataStore + WorkManager + Retrofit/OkHttp + CameraX + ML Kit OCR**, designed to run smoothly on ~4 GB RAM Android devices with cloud AI keys stored in an encrypted local vault.
 
@@ -20,3 +20,8 @@ A fresh, modular native Android application written in **Kotlin + XML + Material
 
 1. **GitHub Actions CI (Recommended without a PC):** Tap the GitHub icon in your workspace chat to connect a repository; `.github/workflows/android-build.yml` automatically runs `gradle testDebugUnitTest` and `gradle assembleDebug` and uploads `friday-debug-apk`.
 2. **Android Studio / CodeAssist:** Open this project root (or import `FRIDAY-v2.0-Android.zip`) in Android Studio Hedgehog+ or CodeAssist on Android (JDK 17, Android SDK 34), then run **Build > Build APK(s)**.
+
+
+## KAREN upgrade
+
+This branch consolidates the user-facing assistant identity into KAREN while keeping existing capabilities as internal modules. Sensitive actions remain approval-gated. The current upgrade pass updates branding, persona routing defaults, assistant identity UI, and CI artifact naming. Provider expansion, dynamic model catalogue refresh, and licensed music-source integration remain separate implementation work and are not represented as complete in this pass.
