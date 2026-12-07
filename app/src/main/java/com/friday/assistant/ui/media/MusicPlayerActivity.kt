@@ -1,5 +1,6 @@
 package com.friday.assistant.ui.media
 
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -14,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import com.friday.assistant.ui.common.BaseFridayActivity
+import java.net.URL
 
 class MusicPlayerActivity : BaseFridayActivity() {
     private lateinit var root: LinearLayout
@@ -21,6 +23,8 @@ class MusicPlayerActivity : BaseFridayActivity() {
     private lateinit var title: TextView
     private lateinit var artist: TextView
     private lateinit var seek: SeekBar
+    private lateinit var artwork: ImageView
+    private var loadedArtworkId = ""
     private lateinit var timeNow: TextView
     private lateinit var timeEnd: TextView
     private lateinit var play: TextView
@@ -99,7 +103,7 @@ class MusicPlayerActivity : BaseFridayActivity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val artFrame = android.widget.FrameLayout(this).apply { background = card(); clipToOutline = true; elevation = dp(8).toFloat() }
-        val artwork = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageResource(com.friday.assistant.R.drawable.ic_friday_orb) }
+        artwork = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageResource(com.friday.assistant.R.drawable.ic_friday_orb) }
         artFrame.addView(artwork, android.widget.FrameLayout.LayoutParams(-1, -1))
         body.addView(artFrame, LinearLayout.LayoutParams(-1, dp(300)).apply { topMargin = dp(14); bottomMargin = dp(22) })
 
@@ -160,6 +164,8 @@ class MusicPlayerActivity : BaseFridayActivity() {
         chips.addView(button("♥ Favourites", 13, Color.rgb(15, 27, 52), Color.rgb(0, 229, 255)) { showSaved(KarenMusicStore.favourites(this@MusicPlayerActivity), "Favourites") },
             LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(8) })
         chips.addView(button("◷ History", 13, Color.rgb(15, 27, 52), Color.rgb(0, 229, 255)) { showSaved(KarenMusicStore.history(this@MusicPlayerActivity), "Recently played") },
+            LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(8) })
+        chips.addView(button("✦ For You", 13, Color.rgb(15, 27, 52), Color.rgb(0, 229, 255)) { playForYouMix() },
             LinearLayout.LayoutParams(0, dp(42), 1f))
         body.addView(chips, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
@@ -193,6 +199,23 @@ class MusicPlayerActivity : BaseFridayActivity() {
         }
         status.text = if (service.playing()) "PLAYING • ONLINE" else "PAUSED"
         title.text = track.title; artist.text = track.artist.ifBlank { track.license }
+        if (loadedArtworkId != track.id) {
+            loadedArtworkId = track.id
+            artwork.setImageResource(com.friday.assistant.R.drawable.ic_friday_orb)
+            if (track.artwork.startsWith("https://")) {
+                val requestedId = track.id
+                Thread {
+                    val bitmap = runCatching {
+                        val connection = URL(track.artwork).openConnection()
+                        connection.connectTimeout = 5000; connection.readTimeout = 7000
+                        connection.getInputStream().use { BitmapFactory.decodeStream(it) }
+                    }.getOrNull()
+                    if (bitmap != null) runOnUiThread {
+                        if (MusicEngineService.live?.track()?.id == requestedId) artwork.setImageBitmap(bitmap)
+                    }
+                }.start()
+            }
+        }
         play.text = if (service.playing()) "Ⅱ" else "▶"
         fav.text = if (KarenMusicStore.isFavourite(this, track)) "♥" else "♡"
         shuffle.text = if (KarenMusicStore.shuffle(this)) "⤨" else "⤨"
@@ -215,6 +238,17 @@ class MusicPlayerActivity : BaseFridayActivity() {
             queueBox.addView(row)
         }
         if (q.size <= idx + 1) queueBox.addView(text("No more tracks in queue", 12f, Color.rgb(100, 121, 158)))
+    }
+
+    private fun playForYouMix() {
+        val mix = (KarenMusicStore.favourites(this) + KarenMusicStore.history(this))
+            .distinctBy { it.id }.take(30)
+        if (mix.isEmpty()) {
+            android.widget.Toast.makeText(this, "Listen to or favourite a few tracks first.", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        val ordered = if (mix.size > 1) mix.shuffled() else mix
+        MusicEngineService.playQueue(this, ordered, 0)
     }
 
     private fun formatTime(ms: Int): String {
