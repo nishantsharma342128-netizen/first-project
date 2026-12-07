@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="SETTINGS &amp; ENCRYPTED API VAULT"
+            android:text="KAREN • SETTINGS &amp; API VAULT"
             android:textColor="@color/friday_cyan"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -147,7 +147,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Wake-Word Standby Listening ('Hey FRIDAY')"
+            android:text="Wake-Word Standby Listening ('Hey KAREN')"
             android:textColor="@color/friday_text_primary" />
 
         <com.google.android.material.switchmaterial.SwitchMaterial
