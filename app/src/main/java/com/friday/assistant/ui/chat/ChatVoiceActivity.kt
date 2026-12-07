@@ -1,6 +1,8 @@
 package com.friday.assistant.ui.chat
 
 import android.Manifest
+import android.app.Activity
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.Gravity
@@ -26,6 +28,22 @@ import com.friday.assistant.databinding.ActivityChatVoiceBinding
 import com.friday.assistant.databinding.ItemMessageBinding
 import com.friday.assistant.ui.common.AnimatedAiOrbView
 import com.friday.assistant.ui.common.BaseFridayActivity
+import com.friday.assistant.service.FridayAccessibilityService
+import com.friday.assistant.ui.automation.AutomationDashboardActivity
+import com.friday.assistant.ui.builder.AppBuilderActivity
+import com.friday.assistant.ui.coding.CodingStudioActivity
+import com.friday.assistant.ui.creator.CreatorStudioActivity
+import com.friday.assistant.ui.dashboard.MainDashboardActivity
+import com.friday.assistant.ui.history.TaskHistoryActivity
+import com.friday.assistant.ui.media.MediaLibraryActivity
+import com.friday.assistant.ui.memory.MemoryManagerActivity
+import com.friday.assistant.ui.models.ModelManagerActivity
+import com.friday.assistant.ui.permissions.PermissionsManagerActivity
+import com.friday.assistant.ui.personas.PersonasActivity
+import com.friday.assistant.ui.projects.ProjectsManagerActivity
+import com.friday.assistant.ui.settings.SettingsApiActivity
+import com.friday.assistant.ui.tools.ToolsDashboardActivity
+import com.friday.assistant.ui.webstudio.WebsiteStudioActivity
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -64,8 +82,8 @@ class ChatVoiceActivity : BaseFridayActivity() {
             val settings = locator.preferences.current()
             var latest = convDao.getLatest()
             if (latest == null) {
-                val id = convDao.insert(ConversationEntity(title = "FRIDAY Primary Session", personaId = settings.activePersonaId))
-                latest = ConversationEntity(id = id, title = "FRIDAY Primary Session", personaId = settings.activePersonaId)
+                val id = convDao.insert(ConversationEntity(title = "KAREN Primary Session", personaId = settings.activePersonaId))
+                latest = ConversationEntity(id = id, title = "KAREN Primary Session", personaId = settings.activePersonaId)
                 convDao.insertMessage(
                     MessageEntity(
                         conversationId = id,
@@ -113,7 +131,13 @@ class ChatVoiceActivity : BaseFridayActivity() {
 
         lifecycleScope.launch {
             locator.voiceEngine.state.collectLatest { st ->
-                binding.chatVoiceStatus.text = "Voice: $st"
+                binding.chatVoiceStatus.text = when (st) {
+                    VoiceState.LISTENING -> "LISTENING • SPEAK YOUR COMMAND"
+                    VoiceState.WAKE_STANDBY -> "KAREN WAKE-WORD STANDBY"
+                    VoiceState.SPEAKING -> "KAREN IS SPEAKING"
+                    VoiceState.ERROR -> "VOICE ERROR • CHECK MICROPHONE"
+                    else -> "KAREN READY"
+                }
                 binding.chatOrbView.setMode(
                     when (st) {
                         VoiceState.LISTENING, VoiceState.WAKE_STANDBY -> AnimatedAiOrbView.OrbMode.LISTENING
@@ -198,8 +222,28 @@ class ChatVoiceActivity : BaseFridayActivity() {
             convDao.touch(activeConversationId, text.take(40))
             locator.memoryEngine.learnFromConversationTurn(text)
 
+            val navigation = resolveModuleCommand(text)
+            if (navigation != null) {
+                val reply = "Opening ${navigation.second}."
+                convDao.insertMessage(
+                    MessageEntity(conversationId = activeConversationId, role = "assistant", content = reply, personaId = settings.activePersonaId, modelUsed = "KAREN voice router")
+                )
+                if (settings.voiceOutputEnabled) locator.voiceEngine.speak(reply)
+                startActivity(Intent(this@ChatVoiceActivity, navigation.first))
+                return@launch
+            }
+
+            val controlReply = handleAgentControlCommand(text)
+            if (controlReply != null) {
+                convDao.insertMessage(
+                    MessageEntity(conversationId = activeConversationId, role = "assistant", content = controlReply, personaId = settings.activePersonaId, modelUsed = "KAREN voice control")
+                )
+                if (settings.voiceOutputEnabled) locator.voiceEngine.speak(controlReply)
+                return@launch
+            }
+
             val intent = locator.intentRecognizer.classify(text)
-            if (binding.chipAgentMode.isChecked || intent == AgentIntent.AUTONOMOUS_APP_BUILD || intent == AgentIntent.APP_REVIEW_IMPROVEMENT || intent == AgentIntent.TOOL_ACTION) {
+            if (binding.chipAgentMode.isChecked || intent != AgentIntent.CONVERSATION) {
                 binding.chatOrbView.setMode(AnimatedAiOrbView.OrbMode.EXECUTING)
                 val plan = locator.taskPlanner.createPlan(text, intent)
                 val taskId = locator.multiStepExecutor.startTask(text.take(40), text, plan) { update ->
@@ -256,6 +300,113 @@ class ChatVoiceActivity : BaseFridayActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private fun resolveModuleCommand(raw: String): Pair<Class<out Activity>, String>? {
+        val command = raw.lowercase()
+            .replace(Regex("[^a-z0-9 ]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .removePrefix("hey karen ")
+            .removePrefix("karen ")
+            .removePrefix("please ")
+            .trim()
+
+        val isNavigation = command.startsWith("open ") || command.startsWith("go to ") ||
+            command.startsWith("show ") || command.startsWith("launch ") ||
+            command.startsWith("take me to ")
+        if (!isNavigation) return null
+
+        return when {
+            listOf("music", "movie", "movies", "media").any { command.contains(it) } ->
+                MediaLibraryActivity::class.java to "Music & Movies Library"
+            command.contains("app builder") || command.contains("app review") ->
+                AppBuilderActivity::class.java to "App Builder"
+            command.contains("coding") || command.contains("code studio") ->
+                CodingStudioActivity::class.java to "Coding Studio"
+            command.contains("website") || command.contains("web studio") ->
+                WebsiteStudioActivity::class.java to "Website Studio"
+            command.contains("creator") || command.contains("video studio") ->
+                CreatorStudioActivity::class.java to "Creator Studio"
+            command.contains("tool") || command.contains("vision") ->
+                ToolsDashboardActivity::class.java to "Tools & Vision"
+            command.contains("identity") || command.contains("persona") ->
+                PersonasActivity::class.java to "KAREN Identity"
+            command.contains("project") ->
+                ProjectsManagerActivity::class.java to "Projects Manager"
+            command.contains("automation") || command.contains("bridge") ->
+                AutomationDashboardActivity::class.java to "Automation"
+            command.contains("memory") ->
+                MemoryManagerActivity::class.java to "Memory Manager"
+            command.contains("history") || command.contains("logs") ->
+                TaskHistoryActivity::class.java to "Task History"
+            command.contains("model") || command.contains("provider") ->
+                ModelManagerActivity::class.java to "AI Models"
+            command.contains("permission") ->
+                PermissionsManagerActivity::class.java to "Permissions Manager"
+            command.contains("setting") || command.contains("api") ->
+                SettingsApiActivity::class.java to "Settings"
+            command.contains("dashboard") || command.contains("home") || command == "open karen" ->
+                MainDashboardActivity::class.java to "KAREN Dashboard"
+            else -> null
+        }
+    }
+
+    private suspend fun handleAgentControlCommand(raw: String): String? {
+        val command = raw.lowercase()
+            .replace(Regex("[^a-z0-9 ]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        return when {
+            command in setOf("pause task", "pause current task", "karen pause task") -> {
+                locator.multiStepExecutor.pause()
+                "Pausing the current task."
+            }
+            command in setOf("resume task", "continue task", "karen resume task") -> {
+                locator.multiStepExecutor.resume()
+                "Resuming the current task."
+            }
+            command in setOf("stop task", "cancel task", "karen stop task") -> {
+                locator.multiStepExecutor.cancel()
+                "Stopping the current task."
+            }
+            command in setOf("stop speaking", "karen stop speaking", "mute karen") -> {
+                locator.voiceEngine.bargeInStopSpeaking()
+                "Voice output stopped."
+            }
+            command in setOf("enable continuous voice", "turn on continuous voice") -> {
+                locator.preferences.updateSettings { it.copy(continuousConversation = true) }
+                "Continuous voice mode enabled."
+            }
+            command in setOf("disable continuous voice", "turn off continuous voice") -> {
+                locator.preferences.updateSettings { it.copy(continuousConversation = false) }
+                "Continuous voice mode disabled."
+            }
+            command in setOf("enable voice output", "turn on voice output") -> {
+                locator.preferences.updateSettings { it.copy(voiceOutputEnabled = true) }
+                "Voice responses enabled."
+            }
+            command in setOf("disable voice output", "turn off voice output") -> {
+                locator.preferences.updateSettings { it.copy(voiceOutputEnabled = false) }
+                "Voice responses disabled."
+            }
+            command in setOf("go back", "press back", "back") -> {
+                val service = FridayAccessibilityService.instance
+                if (service?.executeGlobalCommand("BACK") == true) "Going back."
+                else "To use voice navigation outside KAREN, enable KAREN Screen & Automation in Android Accessibility settings."
+            }
+            command in setOf("open notifications", "show notifications") -> {
+                val service = FridayAccessibilityService.instance
+                if (service?.executeGlobalCommand("NOTIFICATIONS") == true) "Opening notifications."
+                else "Enable KAREN Screen & Automation in Android Accessibility settings first."
+            }
+            command in setOf("open quick settings", "show quick settings") -> {
+                val service = FridayAccessibilityService.instance
+                if (service?.executeGlobalCommand("QUICK_SETTINGS") == true) "Opening quick settings."
+                else "Enable KAREN Screen & Automation in Android Accessibility settings first."
+            }
+            else -> null
         }
     }
 
