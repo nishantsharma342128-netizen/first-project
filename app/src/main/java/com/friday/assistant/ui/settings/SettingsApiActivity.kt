@@ -27,6 +27,7 @@ class SettingsApiActivity : BaseFridayActivity() {
             binding.telegramChatIdEdit.setText(s.telegramChatId)
             binding.languageSpinner.setSelection(languages.indexOf(s.languageMode).coerceAtLeast(0))
             binding.wakeWordSwitch.isChecked = s.wakeWordEnabled
+            binding.geminiLiveSwitch.isChecked = getSharedPreferences("karen_gemini_live", MODE_PRIVATE).getBoolean("enabled", false)
             binding.voiceOutputSwitch.isChecked = s.voiceOutputEnabled
             binding.approvalModeSwitch.isChecked = s.approvalAutonomyMode
         }
@@ -44,6 +45,9 @@ class SettingsApiActivity : BaseFridayActivity() {
         binding.weatherKeyEdit.text.toString().takeIf { it.isNotBlank() }?.let { vault.putSecret(SecretKey.WEATHER_API_KEY, it) }
         binding.serperKeyEdit.text.toString().takeIf { it.isNotBlank() }?.let { vault.putSecret(SecretKey.SERPER_SEARCH_KEY, it) }
         binding.cricketKeyEdit.text.toString().takeIf { it.isNotBlank() }?.let { vault.putSecret(SecretKey.CRICKET_API_KEY, it) }
+
+        getSharedPreferences("karen_gemini_live", MODE_PRIVATE).edit()
+            .putBoolean("enabled", binding.geminiLiveSwitch.isChecked).apply()
 
         lifecycleScope.launch {
             locator.preferences.updateSettings {
