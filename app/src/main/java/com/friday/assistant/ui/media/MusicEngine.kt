@@ -93,7 +93,24 @@ class MusicEngineService : Service() {
     @Volatile private var refillInProgress = false
     private var queueGeneration = 0
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val progressTicker = object : Runnable {
+        override fun run() {
+            if (isPlaying) {
+                updateNotification()
+                mainHandler.postDelayed(this, 1000L)
+            }
+        }
+    }
     private val binder = LocalBinder()
+
+    private fun startProgressTicker() {
+        mainHandler.removeCallbacks(progressTicker)
+        mainHandler.postDelayed(progressTicker, 1000L)
+    }
+
+    private fun stopProgressTicker() {
+        mainHandler.removeCallbacks(progressTicker)
+    }
 
     inner class LocalBinder : Binder() { fun service() = this@MusicEngineService }
 
@@ -153,6 +170,7 @@ class MusicEngineService : Service() {
                 it.start()
                 this@MusicEngineService.isPlaying = true
                 updateNotification()
+                startProgressTicker()
                 listeners.toList().forEach { callback -> runCatching { callback() } }
             }
             setOnCompletionListener { next() }
@@ -201,13 +219,14 @@ class MusicEngineService : Service() {
     fun pause() {
         if (isPrepared && player?.isPlaying == true) player?.pause()
         isPlaying = false
+        stopProgressTicker()
         updateNotification()
         notifyChanged()
     }
 
     fun resume() {
         if (player == null) { playCurrent(); return }
-        if (isPrepared) { runCatching { player?.start() }; isPlaying = true; updateNotification(); notifyChanged() }
+        if (isPrepared) { runCatching { player?.start() }; isPlaying = true; updateNotification(); startProgressTicker(); notifyChanged() }
     }
 
     fun next() {
@@ -249,6 +268,7 @@ class MusicEngineService : Service() {
     }
 
     private fun stopPlayback() {
+        stopProgressTicker()
         releasePlayer()
         isPlaying = false
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -269,6 +289,7 @@ class MusicEngineService : Service() {
             .setContentTitle(track.title)
             .setContentText(if (sub.isNotBlank()) sub else track.artist.ifBlank { "KAREN Music" })
             .setOnlyAlertOnce(true).setOngoing(playing)
+            .setProgress(1000, if (duration() > 0) (position().toLong() * 1000L / duration().toLong()).toInt().coerceIn(0, 1000) else 0, duration() <= 0)
             .addAction(0, "Previous", actionIntent(ACTION_PREVIOUS, 31))
             .addAction(0, if (playing) "Pause" else "Play", actionIntent(ACTION_TOGGLE, 32))
             .addAction(0, "Next", actionIntent(ACTION_NEXT, 33))
@@ -291,6 +312,7 @@ class MusicEngineService : Service() {
     override fun onTaskRemoved(rootIntent: Intent?) { if (!isPlaying) stopSelf(); super.onTaskRemoved(rootIntent) }
 
     override fun onDestroy() {
+        stopProgressTicker()
         releasePlayer()
         if (live === this) live = null
         super.onDestroy()
