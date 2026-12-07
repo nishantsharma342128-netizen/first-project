@@ -56,21 +56,32 @@ class IntentRecognizer {
     fun classify(input: String): AgentIntent {
         val lower = input.lowercase()
         return when {
-            lower.contains("review") && (lower.contains("autocut") || lower.contains("app") || lower.contains("analyse") || lower.contains("analyze")) ->
+            (lower.contains("review") || lower.contains("analyse") || lower.contains("analyze")) &&
+                (lower.contains("autocut") || lower.contains("app") || lower.contains("project")) ->
                 AgentIntent.APP_REVIEW_IMPROVEMENT
-            lower.contains("create an android") || lower.contains("build an android") || lower.contains("make an app") || lower.contains("create android app") ->
+            lower.contains("create an android") || lower.contains("build an android") ||
+                lower.contains("make an app") || lower.contains("create android app") ||
+                lower.contains("build app") || lower.contains("create app") || lower.contains("make app") ->
                 AgentIntent.AUTONOMOUS_APP_BUILD
-            lower.contains("website") || lower.contains("landing page") || lower.contains("portfolio site") ->
+            lower.contains("website") || lower.contains("landing page") || lower.contains("portfolio site") ||
+                lower.contains("web app") || lower.contains("webpage") ->
                 AgentIntent.WEBSITE_CREATION
-            lower.contains("video") || lower.contains("reel") || lower.contains("autocut") || lower.contains("subtitle") ->
+            lower.contains("video") || lower.contains("reel") || lower.contains("autocut") ||
+                lower.contains("subtitle") || lower.contains("edit clip") ->
                 AgentIntent.VIDEO_CREATION
-            lower.contains("open ") || lower.contains("flashlight") || lower.contains("call ") ||
-                lower.contains("sms ") || lower.contains("whatsapp") || lower.contains("wifi") ||
-                lower.contains("weather") || lower.contains("cricket") || lower.contains("currency") ||
-                lower.contains("remind") || lower.contains("battery") ->
-                AgentIntent.TOOL_ACTION
-            lower.contains("screen") || lower.contains("tap ") || lower.contains("scroll") ->
+            lower.contains("screen") || lower.contains("tap ") || lower.contains("click ") ||
+                lower.contains("scroll") || lower.contains("read this screen") ||
+                lower.contains("go back") || lower.contains("open notifications") ->
                 AgentIntent.ANDROID_AUTOMATION
+            lower.contains("open ") || lower.contains("play ") || lower.contains("pause music") ||
+                lower.contains("search song") || lower.contains("search music") ||
+                lower.contains("flashlight") || lower.contains("torch") || lower.contains("call ") ||
+                lower.contains("sms ") || lower.contains("whatsapp") || lower.contains("wifi") ||
+                lower.contains("bluetooth") || lower.contains("volume") || lower.contains("brightness") ||
+                lower.contains("weather") || lower.contains("cricket") || lower.contains("currency") ||
+                lower.contains("remind") || lower.contains("alarm") || lower.contains("battery") ||
+                lower.contains("mobile data") || lower.contains("hotspot") ->
+                AgentIntent.TOOL_ACTION
             else -> AgentIntent.CONVERSATION
         }
     }
