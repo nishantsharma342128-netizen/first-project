@@ -11,9 +11,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="18dp"
-        android:paddingTop="18dp"
-        android:paddingEnd="18dp"
+        android:paddingStart="16dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="16dp"
         android:paddingBottom="28dp">
 
         <LinearLayout
@@ -22,20 +22,27 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageView
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:contentDescription="KAREN AI emblem"
+                android:src="@drawable/ic_friday_orb" />
+
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.18"
-                    android:text="K A R E N"
-                    android:textColor="@color/friday_cyan"
-                    android:textSize="25sp"
-                    android:textStyle="bold" />
+                    android:text="KAREN AI"
+                    android:textColor="@color/friday_text_primary"
+                    android:textSize="23sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06" />
 
                 <TextView
                     android:id="@+id/dashboardSubtitleText"
@@ -44,7 +51,7 @@
                     android:layout_marginTop="2dp"
                     android:text="@string/status_idle"
                     android:textColor="@color/friday_text_secondary"
-                    android:textSize="11sp" />
+                    android:textSize="10sp" />
             </LinearLayout>
 
             <TextView
@@ -53,46 +60,86 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_chip_neon"
                 android:drawableStart="@drawable/ic_friday_orb"
-                android:drawablePadding="6dp"
+                android:drawablePadding="5dp"
                 android:gravity="center"
-                android:paddingHorizontal="12dp"
+                android:paddingHorizontal="10dp"
                 android:paddingVertical="9dp"
                 android:text="FLOAT ORB"
                 android:textColor="@color/friday_cyan"
-                android:textSize="10sp"
+                android:textSize="9sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="22dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="3dp"
+                android:layout_height="48dp"
+                android:background="@color/friday_cyan" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Your AI. Your Control."
+                    android:textColor="@color/friday_text_primary"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Ready when you are. What shall we do?"
+                    android:textColor="@color/friday_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_glass_card_active"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingTop="12dp"
+            android:paddingBottom="16dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.16"
-                android:text="PERSONAL AI SYSTEM"
-                android:textColor="@color/friday_text_muted"
-                android:textSize="10sp"
+                android:letterSpacing="0.18"
+                android:text="NEURAL CORE  /  ONLINE"
+                android:textColor="@color/friday_cyan"
+                android:textSize="9sp"
                 android:textStyle="bold" />
 
             <com.friday.assistant.ui.common.AnimatedAiOrbView
                 android:id="@+id/dashboardOrbView"
-                android:layout_width="184dp"
-                android:layout_height="184dp"
-                android:layout_marginTop="4dp"
+                android:layout_width="228dp"
+                android:layout_height="228dp"
+                android:layout_marginTop="0dp"
                 android:contentDescription="KAREN animated AI core" />
 
             <TextView
                 android:id="@+id/activePersonaStatusText"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
                 android:text="KAREN • Your Personal AI"
                 android:textColor="@color/friday_text_primary"
                 android:textSize="15sp"
@@ -102,7 +149,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:text="READY TO LISTEN • APPROVAL MODE ACTIVE"
+                android:background="@drawable/bg_chip_neon"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
+                android:text="APPROVAL MODE ACTIVE"
                 android:textColor="@color/friday_emerald"
                 android:textSize="9sp"
                 android:letterSpacing="0.08" />
@@ -110,42 +160,45 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
                 android:layout_marginTop="16dp"
-                android:orientation="horizontal">
+                android:layout_marginEnd="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:background="@drawable/bg_input_neon"
+                android:padding="6dp">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnVoiceInstant"
                     android:layout_width="0dp"
-                    android:layout_height="54dp"
-                    android:layout_marginEnd="7dp"
+                    android:layout_height="52dp"
                     android:layout_weight="1"
-                    android:text="TALK TO KAREN"
-                    android:textSize="11sp"
-                    app:cornerRadius="16dp"
+                    android:text="TAP TO SPEAK"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="18dp"
                     app:icon="@drawable/ic_friday_orb"
                     app:iconGravity="textStart" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenChat"
                     style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="54dp"
-                    android:layout_marginStart="7dp"
-                    android:layout_weight="1"
-                    android:text="OPEN CHAT"
-                    android:textSize="11sp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:text="CHAT"
+                    android:textSize="10sp"
                     app:cornerRadius="16dp" />
             </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/liveAgentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:background="@drawable/bg_glass_card"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -161,7 +214,7 @@
                     android:textColor="@color/friday_cyan"
                     android:textSize="11sp"
                     android:textStyle="bold"
-                    android:letterSpacing="0.08" />
+                    android:letterSpacing="0.1" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -169,7 +222,7 @@
                     android:background="@drawable/bg_chip_neon"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="4dp"
-                    android:text="AUTONOMY"
+                    android:text="● READY"
                     android:textColor="@color/friday_emerald"
                     android:textSize="9sp" />
             </LinearLayout>
@@ -197,7 +250,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="6dp"
                 android:gravity="end"
                 android:orientation="horizontal">
 
@@ -205,18 +258,18 @@
                     android:id="@+id/btnPauseTask"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="42dp"
+                    android:layout_height="40dp"
                     android:text="PAUSE / RESUME"
-                    android:textSize="10sp" />
+                    android:textSize="9sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCancelTask"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="42dp"
-                    android:text="STOP TASK"
+                    android:layout_height="40dp"
+                    android:text="STOP"
                     android:textColor="@color/friday_crimson"
-                    android:textSize="10sp" />
+                    android:textSize="9sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -226,223 +279,200 @@
             android:layout_marginTop="22dp"
             android:layout_marginBottom="10dp"
             android:letterSpacing="0.12"
-            android:text="KAREN MODULES"
+            android:text="QUICK ACCESS"
             android:textColor="@color/friday_text_secondary"
             android:textSize="11sp"
             android:textStyle="bold" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/navMediaLibrary"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:layout_marginBottom="9dp"
-            android:text="MUSIC  &amp;  MOVIES LIBRARY"
-            android:textSize="12sp"
-            app:cornerRadius="16dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/navMediaLibrary"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="72dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="MUSIC &amp;\nMOVIES"
+                android:textSize="9sp"
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/navAppBuilder"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="66dp"
-                android:layout_marginEnd="6dp"
+                android:layout_height="72dp"
+                android:layout_marginHorizontal="4dp"
                 android:layout_weight="1"
-                android:text="APP BUILDER
-&amp; REVIEWS"
-                android:textSize="10sp"
-                app:cornerRadius="15dp" />
+                android:text="APP\nBUILDER"
+                android:textSize="9sp"
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/navCodingStudio"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="66dp"
-                android:layout_marginStart="6dp"
+                android:layout_height="72dp"
+                android:layout_marginHorizontal="4dp"
                 android:layout_weight="1"
-                android:text="CODING
-STUDIO"
-                android:textSize="10sp"
-                app:cornerRadius="15dp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
-            android:orientation="horizontal">
+                android:text="CODING\nSTUDIO"
+                android:textSize="9sp"
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/navWebsiteStudio"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="66dp"
-                android:layout_marginEnd="6dp"
+                android:layout_height="72dp"
+                android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:text="WEBSITE
-STUDIO"
-                android:textSize="10sp"
-                app:cornerRadius="15dp" />
+                android:text="WEB\nSTUDIO"
+                android:textSize="9sp"
+                app:cornerRadius="16dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/navCreatorStudio"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="66dp"
-                android:layout_marginStart="6dp"
+                android:layout_height="72dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="CREATOR
-VIDEO STUDIO"
-                android:textSize="10sp"
-                app:cornerRadius="15dp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
-            android:orientation="horizontal">
+                android:text="VIDEO\nSTUDIO"
+                android:textSize="9sp"
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/navToolsDashboard"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="66dp"
-                android:layout_marginEnd="6dp"
+                android:layout_height="72dp"
+                android:layout_marginHorizontal="4dp"
                 android:layout_weight="1"
-                android:text="TOOLS
-&amp; VISION"
-                android:textSize="10sp"
-                app:cornerRadius="15dp" />
+                android:text="TOOLS"
+                android:textSize="9sp"
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/navPersonas"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="66dp"
-                android:layout_marginStart="6dp"
+                android:layout_height="72dp"
+                android:layout_marginHorizontal="4dp"
                 android:layout_weight="1"
-                android:text="KAREN
-IDENTITY"
-                android:textSize="10sp"
-                app:cornerRadius="15dp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
-            android:orientation="horizontal">
+                android:text="PERSONAS"
+                android:textSize="9sp"
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/navProjects"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="66dp"
-                android:layout_marginEnd="6dp"
+                android:layout_height="72dp"
+                android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:text="PROJECTS
-MANAGER"
-                android:textSize="10sp"
-                app:cornerRadius="15dp" />
+                android:text="PROJECTS"
+                android:textSize="9sp"
+                app:cornerRadius="16dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/navAutomation"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
                 android:layout_height="66dp"
-                android:layout_marginStart="6dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="AUTOMATION
-&amp; BRIDGES"
-                android:textSize="10sp"
-                app:cornerRadius="15dp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
-            android:orientation="horizontal">
+                android:text="AUTOMATION"
+                android:textSize="9sp"
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/navMemory"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="62dp"
-                android:layout_marginEnd="6dp"
+                android:layout_height="66dp"
+                android:layout_marginHorizontal="4dp"
                 android:layout_weight="1"
-                android:text="MEMORY
-MANAGER"
-                android:textSize="10sp"
-                app:cornerRadius="15dp" />
+                android:text="MEMORY"
+                android:textSize="9sp"
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/navTaskHistory"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="62dp"
-                android:layout_marginStart="6dp"
+                android:layout_height="66dp"
+                android:layout_marginHorizontal="4dp"
                 android:layout_weight="1"
-                android:text="TASK HISTORY
-&amp; LOGS"
-                android:textSize="10sp"
-                app:cornerRadius="15dp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
-            android:orientation="horizontal">
+                android:text="HISTORY"
+                android:textSize="9sp"
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/navModels"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="62dp"
-                android:layout_marginEnd="6dp"
+                android:layout_height="66dp"
+                android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:text="AI MODELS
-ROUTER"
-                android:textSize="10sp"
-                app:cornerRadius="15dp" />
+                android:text="AI MODELS"
+                android:textSize="9sp"
+                app:cornerRadius="16dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/navPermissions"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="62dp"
-                android:layout_marginStart="6dp"
+                android:layout_height="54dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="PERMISSIONS
-MANAGER"
-                android:textSize="10sp"
+                android:text="PERMISSIONS"
+                android:textSize="9sp"
+                app:cornerRadius="15dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/navSettingsApi"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="SETTINGS &amp; API"
+                android:textSize="9sp"
                 app:cornerRadius="15dp" />
         </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/navSettingsApi"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="12dp"
-            android:text="SETTINGS  &amp;  API CONFIGURATION"
-            android:textSize="11sp"
-            app:cornerRadius="16dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="18dp"
             android:gravity="center"
-            android:text="Say “Hey Karen” to start • Voice commands require microphone permission"
+            android:text="KAREN • PERSONAL AI SYSTEM • APPROVAL MODE"
             android:textColor="@color/friday_text_muted"
-            android:textSize="10sp" />
+            android:textSize="9sp"
+            android:letterSpacing="0.08" />
     </LinearLayout>
 </ScrollView>
