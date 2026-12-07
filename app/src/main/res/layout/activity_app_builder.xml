@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/friday_bg_void">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="AUTONOMOUS APP BUILDER &amp; MANAGER"
+            android:textColor="@color/friday_cyan"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <!-- Create New Android App -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_glass_card_active"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="1. Autonomous Android App Generator"
+                android:textColor="@color/friday_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/appNameEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input_neon"
+                android:hint="App Name (e.g. FocusTimer)"
+                android:padding="10dp"
+                android:textColor="@color/friday_text_primary"
+                android:textColorHint="@color/friday_text_muted" />
+
+            <EditText
+                android:id="@+id/packageNameEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input_neon"
+                android:hint="Package Name (e.g. com.friday.focustimer)"
+                android:padding="10dp"
+                android:textColor="@color/friday_text_primary"
+                android:textColorHint="@color/friday_text_muted" />
+
+            <Spinner
+                android:id="@+id/appTemplateSpinner"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input_neon" />
+
+            <EditText
+                android:id="@+id/appSpecEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input_neon"
+                android:hint="Describe features, screens, APIs, and local storage..."
+                android:minLines="3"
+                android:padding="10dp"
+                android:textColor="@color/friday_text_primary"
+                android:textColorHint="@color/friday_text_muted" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBuildAppAutonomous"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Plan, Generate, Validate &amp; Export ZIP" />
+        </LinearLayout>
+
+        <!-- Review Analysis & App Update Workflow (AutoCut AI) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2. App Review Analyzer &amp; Release Upgrade"
+                android:textColor="@color/friday_cyan"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/managedAppNameEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input_neon"
+                android:hint="App Name (e.g. AutoCut AI)"
+                android:padding="10dp"
+                android:text="AutoCut AI"
+                android:textColor="@color/friday_text_primary"
+                android:textColorHint="@color/friday_text_muted" />
+
+            <EditText
+                android:id="@+id/appReviewsInputEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input_neon"
+                android:hint="Paste Play Store / user reviews or feedback..."
+                android:minLines="3"
+                android:padding="10dp"
+                android:textColor="@color/friday_text_primary"
+                android:textColorHint="@color/friday_text_muted" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAnalyzeReviewsUpgrade"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Analyze Reviews &amp; Prepare Approved Update" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/builderResultText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_glass_card"
+            android:padding="14dp"
+            android:text="Build reports, validation results, and ZIP export paths appear here."
+            android:textColor="@color/friday_text_primary"
+            android:textIsSelectable="true"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

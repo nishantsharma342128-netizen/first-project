@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/friday_bg_void">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="WEBSITE &amp; DESIGN STUDIO"
+            android:textColor="@color/friday_cyan"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/siteNameEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="Website Name (e.g. AutoCut AI Landing)"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <Spinner
+            android:id="@+id/siteTemplateSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon" />
+
+        <EditText
+            android:id="@+id/siteDescEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="Describe website sections, brand vibe, and content..."
+            android:minLines="2"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/siteSeoEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="SEO keywords (comma separated)"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCreateWebsite"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="Generate &amp; Preview" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPublishGitHub"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Push to GitHub" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/githubRepoEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="GitHub target repo (owner/repo) for publishing"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <WebView
+            android:id="@+id/sitePreviewWebView"
+            android:layout_width="match_parent"
+            android:layout_height="340dp"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/siteStatusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/friday_text_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
