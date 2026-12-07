@@ -79,6 +79,11 @@
         <activity android:name=".ui.media.MusicPlayerActivity" android:exported="false" />
         <activity android:name=".ui.media.KarenVideoPlayerActivity" android:exported="false" />
         <service
+            android:name=".service.BackgroundVideoExportService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <service
             android:name=".service.BackgroundBuildService"
             android:enabled="true"
             android:exported="false"
