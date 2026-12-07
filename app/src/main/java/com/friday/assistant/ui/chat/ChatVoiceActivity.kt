@@ -20,6 +20,8 @@ import com.friday.assistant.R
 import com.friday.assistant.core.agent.AgentIntent
 import com.friday.assistant.core.ai.PersonaRegistry
 import com.friday.assistant.core.ai.model.StreamEvent
+import com.friday.assistant.core.voice.GeminiLiveTranscriber
+import com.friday.assistant.core.security.SecureVault
 import com.friday.assistant.core.voice.VoiceEngine
 import com.friday.assistant.core.voice.VoiceState
 import com.friday.assistant.data.local.entity.ConversationEntity
@@ -200,6 +202,11 @@ class ChatVoiceActivity : BaseFridayActivity() {
         }
     }
 
+    override fun onPause() {
+        GeminiLiveTranscriber.stop()
+        super.onPause()
+    }
+
     private fun checkMicAndListen() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             startVoiceCapture()
@@ -209,6 +216,33 @@ class ChatVoiceActivity : BaseFridayActivity() {
     }
 
     private fun startVoiceCapture() {
+        val liveEnabled = getSharedPreferences("karen_gemini_live", MODE_PRIVATE).getBoolean("enabled", false)
+        val liveKey = locator.vault.getSecret(SecureVault.SecretKey.GEMINI_API_KEY).orEmpty()
+        if (liveEnabled && liveKey.isNotBlank()) {
+            locator.voiceEngine.stopListening()
+            binding.chatVoiceStatus.text = "GEMINI LIVE - CONNECTING"
+            val started = GeminiLiveTranscriber.start(this, liveKey, object : GeminiLiveTranscriber.Listener {
+                override fun onPartial(text: String) {
+                    binding.chatInputEdit.setText(text)
+                    binding.chatInputEdit.setSelection(text.length)
+                    binding.chatVoiceStatus.text = "GEMINI LIVE - LISTENING"
+                }
+                override fun onFinal(text: String) {
+                    binding.chatInputEdit.setText(text)
+                    binding.chatInputEdit.setSelection(text.length)
+                    if (text.isNotBlank()) sendUserMessage(text)
+                    else binding.chatVoiceStatus.text = "GEMINI LIVE - NO SPEECH"
+                }
+                override fun onError(message: String) {
+                    binding.chatVoiceStatus.text = "Gemini Live unavailable; switching to phone speech."
+                    lifecycleScope.launch {
+                        val continuous = locator.preferences.current().continuousConversation
+                        locator.voiceEngine.startListening(wakeStandby = false, continuous = continuous)
+                    }
+                }
+            })
+            if (started) return
+        }
         lifecycleScope.launch {
             val continuous = locator.preferences.current().continuousConversation
             locator.voiceEngine.startListening(wakeStandby = false, continuous = continuous)
