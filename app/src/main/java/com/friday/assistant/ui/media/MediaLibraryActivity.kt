@@ -40,6 +40,12 @@ class MediaLibraryActivity : BaseFridayActivity() {
         findViewById<Button>(R.id.searchMoviesButton).setOnClickListener { mode = "movies"; search() }
         findViewById<Button>(R.id.stopMediaButton).setOnClickListener { stopPlayback() }
         status.text = "Search openly licensed music and public-domain / Creative Commons films."
+        mode = intent.getStringExtra(EXTRA_MODE)?.takeIf { it == "audio" || it == "movies" } ?: "audio"
+        val voiceQuery = intent.getStringExtra(EXTRA_QUERY).orEmpty()
+        if (voiceQuery.isNotBlank()) {
+            query.setText(voiceQuery)
+            search()
+        }
     }
     private data class Item(val id:String,val title:String,val license:String)
     private fun search() {
@@ -111,4 +117,9 @@ class MediaLibraryActivity : BaseFridayActivity() {
         if(::video.isInitialized){video.stopPlayback();video.visibility=View.GONE}
     }
     override fun onStop(){stopPlayback();super.onStop()}
+
+    companion object {
+        const val EXTRA_MODE = "karen_media_mode"
+        const val EXTRA_QUERY = "karen_media_query"
+    }
 }
