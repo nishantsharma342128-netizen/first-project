@@ -395,12 +395,12 @@ class ChatVoiceActivity : BaseFridayActivity() {
                 startActivity(Intent(this, MusicPlayerActivity::class.java))
                 "Music player khol diya."
             }
-            command in setOf("what is playing", "whats playing", "what song is playing", "which song is playing", "now playing", "kaunsa gaana chal raha hai", "kya chal raha hai") -> {
+            command in setOf("what is playing", "whats playing", "what s playing", "what song is playing", "which song is playing", "now playing", "kaunsa gaana chal raha hai", "kya chal raha hai") -> {
                 val track = service?.track()
                 if (track == null) "Abhi koi gaana nahi chal raha."
                 else "Abhi " + track.title + " chal raha hai" + (if (track.artist.isNotBlank()) " by " + track.artist else "") + "."
             }
-            command in setOf("dislike this song", "i dont like this song", "dont like this song", "skip and dislike", "ye gaana pasand nahi", "yeh gaana pasand nahi", "isko mat chalana", "bekar gaana") -> {
+            command in setOf("dislike this song", "i dont like this song", "i don t like this song", "dont like this song", "skip and dislike", "ye gaana pasand nahi", "yeh gaana pasand nahi", "isko mat chalana", "bekar gaana") -> {
                 val track = service?.track()
                 if (track == null) "Abhi koi gaana nahi chal raha."
                 else {
@@ -448,6 +448,11 @@ class ChatVoiceActivity : BaseFridayActivity() {
             .removePrefix("karen ")
             .trim()
         return when {
+            command in setOf("play similar songs", "play songs like this", "same vibe", "aise hi gaane chalao", "isi jaise gaane chalao", "more like this") -> {
+                val current = MusicEngineService.live?.track()
+                if (current == null) return null
+                "audio" to KarenMusicIntelligence.fallbackQuery(current)
+            }
             command == "play music" || command == "open music" || command == "open music library" ->
                 "audio" to ""
             command == "play movies" || command == "open movies" || command == "open movies library" ->
