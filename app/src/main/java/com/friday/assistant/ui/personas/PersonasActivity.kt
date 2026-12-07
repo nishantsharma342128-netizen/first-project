@@ -33,10 +33,16 @@ class PersonasActivity : BaseFridayActivity() {
             locator.voiceEngine.speak(PersonaRegistry.getById("ISHA").greeting)
         }
 
-        binding.btnSelectFriday.setOnClickListener { activatePersona("FRIDAY") }
-        binding.btnSelectJarvis.setOnClickListener { activatePersona("JARVIS") }
-        binding.btnSelectEdith.setOnClickListener { activatePersona("EDITH") }
-        binding.btnSelectIsha.setOnClickListener { activatePersona("ISHA") }
+        binding.btnSelectFriday.setOnClickListener { activatePersona("KAREN") }
+        binding.btnSelectJarvis.visibility = android.view.View.GONE
+        binding.btnSelectEdith.visibility = android.view.View.GONE
+        binding.btnSelectIsha.visibility = android.view.View.GONE
+        binding.ishaBuddyView.visibility = android.view.View.GONE
+        binding.btnExprHappy.visibility = android.view.View.GONE
+        binding.btnExprThink.visibility = android.view.View.GONE
+        binding.btnExprSurprised.visibility = android.view.View.GONE
+        binding.btnExprSpeak.visibility = android.view.View.GONE
+        binding.ishaGreetingText.text = "KAREN is your single assistant. All capabilities run through KAREN."
     }
 
     private fun activatePersona(id: String) {
