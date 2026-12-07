@@ -27,7 +27,7 @@ class FridayQuickTileService : TileService() {
         super.onStartListening()
         qsTile?.apply {
             state = Tile.STATE_ACTIVE
-            label = "FRIDAY AI"
+            label = "KAREN AI"
             updateTile()
         }
     }
@@ -71,7 +71,7 @@ class MusicPlaybackService : android.app.Service() {
                     startForeground(
                         2001,
                         NotificationCompat.Builder(this, FridayApplication.CHANNEL_MEDIA)
-                            .setContentTitle("FRIDAY Music")
+                            .setContentTitle("KAREN Music")
                             .setContentText("Playing: $title")
                             .setSmallIcon(R.drawable.ic_friday_orb)
                             .build()
@@ -128,7 +128,7 @@ class BootReceiver : BroadcastReceiver() {
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val title = intent.getStringExtra("title") ?: "FRIDAY Reminder"
+        val title = intent.getStringExtra("title") ?: "KAREN Reminder"
         val body = intent.getStringExtra("body") ?: "Scheduled reminder triggered."
         val open = PendingIntent.getActivity(
             context,
