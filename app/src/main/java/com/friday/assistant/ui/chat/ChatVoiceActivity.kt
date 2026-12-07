@@ -36,6 +36,9 @@ import com.friday.assistant.ui.creator.CreatorStudioActivity
 import com.friday.assistant.ui.dashboard.MainDashboardActivity
 import com.friday.assistant.ui.history.TaskHistoryActivity
 import com.friday.assistant.ui.media.MediaLibraryActivity
+import com.friday.assistant.ui.media.KarenMusicStore
+import com.friday.assistant.ui.media.MusicEngineService
+import com.friday.assistant.ui.media.MusicPlayerActivity
 import com.friday.assistant.ui.memory.MemoryManagerActivity
 import com.friday.assistant.ui.models.ModelManagerActivity
 import com.friday.assistant.ui.permissions.PermissionsManagerActivity
@@ -222,6 +225,15 @@ class ChatVoiceActivity : BaseFridayActivity() {
             convDao.touch(activeConversationId, text.take(40))
             locator.memoryEngine.learnFromConversationTurn(text)
 
+            val musicControlReply = resolveMusicControlCommand(text)
+            if (musicControlReply != null) {
+                convDao.insertMessage(
+                    MessageEntity(conversationId = activeConversationId, role = "assistant", content = musicControlReply, personaId = settings.activePersonaId, modelUsed = "KAREN music voice control")
+                )
+                if (settings.voiceOutputEnabled) locator.voiceEngine.speak(musicControlReply)
+                return@launch
+            }
+
             val mediaRequest = resolveMediaVoiceRequest(text)
             if (mediaRequest != null) {
                 val mediaType = if (mediaRequest.first == "audio") "music" else "movies"
@@ -317,6 +329,69 @@ class ChatVoiceActivity : BaseFridayActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private fun resolveMusicControlCommand(raw: String): String? {
+        val command = raw.lowercase()
+            .replace(Regex("[^a-z0-9 ]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .removePrefix("hey karen ").removePrefix("karen ").trim()
+        val service = MusicEngineService.live
+        return when {
+            command in setOf("pause music", "pause song", "pause", "stop for a moment") -> {
+                if (service == null) "Abhi koi music nahi chal raha." else {
+                    MusicEngineService.command(this, MusicEngineService.ACTION_PAUSE); "Music pause kar diya."
+                }
+            }
+            command in setOf("resume music", "resume song", "continue music", "continue song", "play music again") -> {
+                if (service == null) "Abhi koi track loaded nahi hai. Pehle gaana search karo." else {
+                    MusicEngineService.command(this, MusicEngineService.ACTION_TOGGLE); "Music resume kar diya."
+                }
+            }
+            command in setOf("next song", "next track", "skip song", "agla gaana", "next") -> {
+                if (service == null) "Queue mein abhi koi gaana nahi hai." else {
+                    MusicEngineService.command(this, MusicEngineService.ACTION_NEXT); "Agla gaana chala raha hoon."
+                }
+            }
+            command in setOf("previous song", "previous track", "pichla gaana", "last song") -> {
+                if (service == null) "Queue mein abhi koi gaana nahi hai." else {
+                    MusicEngineService.command(this, MusicEngineService.ACTION_PREVIOUS); "Pichla gaana chala raha hoon."
+                }
+            }
+            command in setOf("stop music", "stop song", "band karo music", "music band karo") -> {
+                if (service == null) "Abhi music playback active nahi hai." else {
+                    MusicEngineService.command(this, MusicEngineService.ACTION_STOP); "Music playback band kar diya."
+                }
+            }
+            command in setOf("like this song", "favourite this song", "add to favourites", "save this song") -> {
+                val track = service?.track()
+                if (track == null) "Abhi koi gaana nahi chal raha." else {
+                    val added = KarenMusicStore.toggleFavourite(this, track)
+                    if (added) "Is gaane ko favourites mein save kar diya." else "Is gaane ko favourites se hata diya."
+                }
+            }
+            command in setOf("play favourites", "play my favourites", "play favourite songs", "mere favourite gaane chalao") -> {
+                val saved = KarenMusicStore.favourites(this)
+                if (saved.isEmpty()) "Abhi favourites list khaali hai." else {
+                    KarenMusicStore.saveQueue(this, saved, 0)
+                    MusicEngineService.play(this, saved.first())
+                    startActivity(Intent(this, MusicPlayerActivity::class.java))
+                    "Tumhare favourite gaane chala raha hoon."
+                }
+            }
+            command in setOf("shuffle music", "shuffle on", "turn shuffle on") -> {
+                KarenMusicStore.setShuffle(this, true); "Shuffle on kar diya."
+            }
+            command in setOf("shuffle off", "turn shuffle off") -> {
+                KarenMusicStore.setShuffle(this, false); "Shuffle off kar diya."
+            }
+            command in setOf("repeat music", "repeat mode", "repeat on") -> {
+                KarenMusicStore.setRepeat(this, (KarenMusicStore.repeat(this) + 1) % 3)
+                when (KarenMusicStore.repeat(this)) { 1 -> "Repeat all on."; 2 -> "Repeat one on."; else -> "Repeat off." }
+            }
+            else -> null
         }
     }
 
