@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 class ModelManagerActivity : BaseFridayActivity() {
 
     private lateinit var binding: ActivityModelManagerBinding
-    private val routes = listOf("AUTO", "GROQ", "GEMINI", "OPENAI_COMPAT")
+    private val routes = listOf("AUTO", "GROQ", "GEMINI", "OPENROUTER", "HUGGINGFACE", "OPENAI_COMPAT")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,7 +32,7 @@ class ModelManagerActivity : BaseFridayActivity() {
             binding.openAiModelEdit.setText(s.openAiCompatModel)
         }
 
-        renderCatalog("Model catalog ready. Configure API keys in Settings to activate cloud providers.")
+        renderCatalog("Model catalog ready. Configure API keys in Settings. OpenRouter and Hugging Face use the OpenAI-compatible key field; choose their route here.")
 
         binding.btnSaveModels.setOnClickListener {
             lifecycleScope.launch {
@@ -42,7 +42,7 @@ class ModelManagerActivity : BaseFridayActivity() {
                         groqModel = binding.groqModelEdit.text.toString().trim().ifBlank { it.groqModel },
                         codingModel = binding.codingModelEdit.text.toString().trim().ifBlank { it.codingModel },
                         geminiModel = binding.geminiModelEdit.text.toString().trim().ifBlank { it.geminiModel },
-                        openAiCompatBaseUrl = binding.openAiBaseUrlEdit.text.toString().trim().ifBlank { it.openAiCompatBaseUrl },
+                        openAiCompatBaseUrl = when (routes[binding.providerRouteSpinner.selectedItemPosition]) {\n                            "OPENROUTER" -> "https://openrouter.ai/api/v1"\n                            "HUGGINGFACE" -> "https://router.huggingface.co/v1"\n                            else -> binding.openAiBaseUrlEdit.text.toString().trim().ifBlank { it.openAiCompatBaseUrl }\n                        },
                         openAiCompatModel = binding.openAiModelEdit.text.toString().trim().ifBlank { it.openAiCompatModel }
                     )
                 }
@@ -75,7 +75,7 @@ class ModelManagerActivity : BaseFridayActivity() {
         binding.modelCatalogText.text = buildString {
             appendLine(status)
             appendLine()
-            appendLine("Supported Cloud Catalog (lightweight 4GB-RAM friendly):")
+            appendLine("Providers: Groq • Google Gemini • OpenRouter • Hugging Face Inference Providers • custom OpenAI-compatible")\n            appendLine("OpenRouter endpoint: https://openrouter.ai/api/v1")\n            appendLine("Hugging Face endpoint: https://router.huggingface.co/v1")\n            appendLine("Use a model ID supported by the selected provider; availability and free limits depend on your account.")\n            appendLine()\n            appendLine("Supported Cloud Catalog (lightweight 4GB-RAM friendly):")
             ModelCatalog.defaultModels.forEach { m ->
                 appendLine("• ${m.displayName} [${m.category}] — ${m.id}")
             }
