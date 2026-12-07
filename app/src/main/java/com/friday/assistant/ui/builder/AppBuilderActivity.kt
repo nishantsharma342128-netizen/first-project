@@ -1,6 +1,9 @@
 package com.friday.assistant.ui.builder
 
 import android.os.Bundle
+import android.content.Intent
+import androidx.core.content.ContextCompat
+import com.friday.assistant.service.BackgroundBuildService
 import android.widget.ArrayAdapter
 import androidx.lifecycle.lifecycleScope
 import com.friday.assistant.core.coding.EdithCodingAgent
@@ -30,22 +33,14 @@ class AppBuilderActivity : BaseFridayActivity() {
             val spec = binding.appSpecEdit.text.toString().trim().ifBlank { "Clean Android utility app with dashboard and local persistence." }
             val template = templates[binding.appTemplateSpinner.selectedItemPosition]
 
-            binding.builderResultText.text = "Running autonomous build pipeline for $name..."
-            lifecycleScope.launch {
-                val report = locator.codingAgent.createAndroidAppProject(name, pkg, spec, template)
-                binding.builderResultText.text = buildString {
-                    appendLine(report.summary)
-                    appendLine("Project Root: ${report.project.rootPath}")
-                    appendLine("Standard ZIP: ${report.zipFile?.absolutePath ?: "N/A"}")
-                    appendLine("CodeAssist ZIP: ${report.codeAssistZipFile?.absolutePath ?: "N/A"}")
-                    appendLine("\nFiles Created (${report.filesCreated.size}):")
-                    report.filesCreated.forEach { appendLine("• $it") }
-                    if (report.validationIssues.isNotEmpty()) {
-                        appendLine("\nValidation Diagnostics:")
-                        report.validationIssues.forEach { appendLine("[${it.severity}] ${it.file}: ${it.message}") }
-                    }
-                }
-            }
+            val task = Intent(this, BackgroundBuildService::class.java)
+                .setAction(BackgroundBuildService.ACTION_APP)
+                .putExtra(BackgroundBuildService.EXTRA_NAME, name)
+                .putExtra(BackgroundBuildService.EXTRA_PACKAGE, pkg)
+                .putExtra(BackgroundBuildService.EXTRA_SPEC, spec)
+                .putExtra(BackgroundBuildService.EXTRA_TEMPLATE, templates.indexOf(template))
+            ContextCompat.startForegroundService(this, task)
+            binding.builderResultText.text = "KAREN is building $name in the background. You can leave this screen; progress and completion will appear in notifications."
         }
 
         binding.btnAnalyzeReviewsUpgrade.setOnClickListener {
