@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_hero_gradient"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="14dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -32,7 +32,7 @@
                 android:id="@+id/chatHeaderTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="KAREN • Voice Interface"
+                android:text="KAREN AI  •  VOICE"
                 android:textColor="@color/friday_cyan"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -42,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="READY • SAY HEY KAREN"
+                android:text="NEURAL VOICE LINK • READY"
                 android:textColor="@color/friday_text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
