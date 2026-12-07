@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/friday_bg_void">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SETTINGS &amp; ENCRYPTED API VAULT"
+            android:textColor="@color/friday_cyan"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/vaultStatusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_glass_card"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_secondary"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/groqKeyEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="Groq API Key (gsk_...)"
+            android:inputType="textPassword"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/geminiKeyEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="Google Gemini API Key (AIza...)"
+            android:inputType="textPassword"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/openAiCompatKeyEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="OpenAI-Compatible API Key (optional)"
+            android:inputType="textPassword"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/githubTokenEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="GitHub Personal Access Token (optional)"
+            android:inputType="textPassword"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/telegramTokenEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="Telegram Bot Token (optional)"
+            android:inputType="textPassword"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/telegramChatIdEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="Telegram Chat ID"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/weatherKeyEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="OpenWeather API Key (optional, Open-Meteo works keyless)"
+            android:inputType="textPassword"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/serperKeyEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="Serper Search API Key (optional)"
+            android:inputType="textPassword"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/cricketKeyEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="CricAPI Key (optional)"
+            android:inputType="textPassword"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <Spinner
+            android:id="@+id/languageSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_input_neon" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/wakeWordSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Wake-Word Standby Listening ('Hey FRIDAY')"
+            android:textColor="@color/friday_text_primary" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/voiceOutputSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Spoken Voice Responses (TTS)"
+            android:textColor="@color/friday_text_primary" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/approvalModeSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Approval-Based Autonomy (Recommended)"
+            android:textColor="@color/friday_text_primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveSettings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Save Encrypted Keys &amp; Preferences" />
+    </LinearLayout>
+</ScrollView>

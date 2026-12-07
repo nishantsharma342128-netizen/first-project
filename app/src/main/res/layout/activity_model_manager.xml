@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/friday_bg_void">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="AI MODEL ROUTER &amp; VOICE TUNING"
+            android:textColor="@color/friday_cyan"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Primary Provider Routing (with automatic fallback)"
+            android:textColor="@color/friday_text_secondary"
+            android:textSize="12sp" />
+
+        <Spinner
+            android:id="@+id/providerRouteSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_input_neon" />
+
+        <EditText
+            android:id="@+id/groqModelEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="Groq Chat Model (e.g. llama-3.3-70b-versatile)"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/codingModelEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="EDITH Coding Model (e.g. llama-3.3-70b-versatile)"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/geminiModelEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="Gemini Model (e.g. gemini-2.0-flash)"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/openAiBaseUrlEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="OpenAI-Compatible Base URL"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <EditText
+            android:id="@+id/openAiModelEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_neon"
+            android:hint="OpenAI-Compatible Model ID"
+            android:padding="10dp"
+            android:textColor="@color/friday_text_primary"
+            android:textColorHint="@color/friday_text_muted" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveModels"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="Save Routing" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTestModelRoute"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Test Live Ping" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/modelCatalogText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_glass_card"
+            android:padding="14dp"
+            android:textColor="@color/friday_text_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
