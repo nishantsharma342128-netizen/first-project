@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.net.Uri
 import android.os.Binder
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -144,7 +145,11 @@ class MusicEngineService : Service() {
                 listeners.toList().forEach { callback -> runCatching { callback() } }
                 true
             }
-            runCatching { setDataSource(track.url); prepareAsync() }.onFailure {
+            runCatching {
+                if (track.url.startsWith("content://")) setDataSource(this@MusicEngineService, Uri.parse(track.url))
+                else setDataSource(track.url)
+                prepareAsync()
+            }.onFailure {
                 updateNotification("Could not open this stream")
             }
         }
