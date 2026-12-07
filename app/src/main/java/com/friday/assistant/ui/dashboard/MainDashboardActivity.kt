@@ -17,7 +17,8 @@ import com.friday.assistant.ui.common.AnimatedAiOrbView
 import com.friday.assistant.ui.common.BaseFridayActivity
 import com.friday.assistant.ui.creator.CreatorStudioActivity
 import com.friday.assistant.ui.history.TaskHistoryActivity
-import com.friday.assistant.ui.media.MediaLibraryActivity\nimport com.friday.assistant.ui.memory.MemoryManagerActivity
+import com.friday.assistant.ui.media.MediaLibraryActivity
+import com.friday.assistant.ui.memory.MemoryManagerActivity
 import com.friday.assistant.ui.models.ModelManagerActivity
 import com.friday.assistant.ui.permissions.PermissionsManagerActivity
 import com.friday.assistant.ui.personas.PersonasActivity
@@ -88,7 +89,8 @@ class MainDashboardActivity : BaseFridayActivity() {
         }
         binding.btnToggleOrb.setOnClickListener { toggleFloatingOrb() }
 
-        binding.navMediaLibrary.setOnClickListener { startActivity(Intent(this, MediaLibraryActivity::class.java)) }\n        binding.navAppBuilder.setOnClickListener { startActivity(Intent(this, AppBuilderActivity::class.java)) }
+        binding.navMediaLibrary.setOnClickListener { startActivity(Intent(this, MediaLibraryActivity::class.java)) }
+        binding.navAppBuilder.setOnClickListener { startActivity(Intent(this, AppBuilderActivity::class.java)) }
         binding.navCodingStudio.setOnClickListener { startActivity(Intent(this, CodingStudioActivity::class.java)) }
         binding.navWebsiteStudio.setOnClickListener { startActivity(Intent(this, WebsiteStudioActivity::class.java)) }
         binding.navCreatorStudio.setOnClickListener { startActivity(Intent(this, CreatorStudioActivity::class.java)) }
