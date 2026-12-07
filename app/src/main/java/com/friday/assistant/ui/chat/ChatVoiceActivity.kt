@@ -1,0 +1,298 @@
+package com.friday.assistant.ui.chat
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.friday.assistant.R
+import com.friday.assistant.core.agent.AgentIntent
+import com.friday.assistant.core.ai.PersonaRegistry
+import com.friday.assistant.core.ai.model.StreamEvent
+import com.friday.assistant.core.voice.VoiceEngine
+import com.friday.assistant.core.voice.VoiceState
+import com.friday.assistant.data.local.entity.ConversationEntity
+import com.friday.assistant.data.local.entity.MessageEntity
+import com.friday.assistant.databinding.ActivityChatVoiceBinding
+import com.friday.assistant.databinding.ItemMessageBinding
+import com.friday.assistant.ui.common.AnimatedAiOrbView
+import com.friday.assistant.ui.common.BaseFridayActivity
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+
+class ChatVoiceActivity : BaseFridayActivity() {
+
+    private lateinit var binding: ActivityChatVoiceBinding
+    private lateinit var adapter: MessageAdapter
+    private var activeConversationId: Long = -1L
+
+    private val micPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) startVoiceCapture()
+        else Toast.makeText(this, "Microphone permission required for voice input.", Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityChatVoiceBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        adapter = MessageAdapter()
+        binding.chatRecyclerView.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
+        binding.chatRecyclerView.adapter = adapter
+
+        setupVoiceEngine()
+        initSession()
+        bindActions()
+
+        if (intent.getBooleanExtra(EXTRA_START_LISTENING, false)) {
+            checkMicAndListen()
+        }
+    }
+
+    private fun initSession() {
+        lifecycleScope.launch {
+            val convDao = locator.database.conversationDao()
+            val settings = locator.preferences.current()
+            var latest = convDao.getLatest()
+            if (latest == null) {
+                val id = convDao.insert(ConversationEntity(title = "FRIDAY Primary Session", personaId = settings.activePersonaId))
+                latest = ConversationEntity(id = id, title = "FRIDAY Primary Session", personaId = settings.activePersonaId)
+                convDao.insertMessage(
+                    MessageEntity(
+                        conversationId = id,
+                        role = "assistant",
+                        content = PersonaRegistry.getById(settings.activePersonaId).greeting,
+                        personaId = settings.activePersonaId,
+                        modelUsed = "system"
+                    )
+                )
+            }
+            activeConversationId = latest.id
+            convDao.observeMessages(activeConversationId).collectLatest { list ->
+                adapter.submit(list)
+                if (list.isNotEmpty()) binding.chatRecyclerView.scrollToPosition(list.size - 1)
+            }
+        }
+
+        lifecycleScope.launch {
+            locator.preferences.settingsFlow.collectLatest { s ->
+                binding.chipPersonaCycle.text = "Persona: ${s.activePersonaId}"
+                binding.chatHeaderTitle.text = "${s.activePersonaId} • ${s.languageMode}"
+                binding.chipContinuousVoice.isChecked = s.continuousConversation
+            }
+        }
+    }
+
+    private fun setupVoiceEngine() {
+        locator.voiceEngine.setCallback(object : VoiceEngine.VoiceCallback {
+            override fun onTranscript(text: String, isFinal: Boolean) {
+                binding.chatInputEdit.setText(text)
+                binding.chatInputEdit.setSelection(text.length)
+                if (isFinal) {
+                    sendUserMessage(text)
+                }
+            }
+
+            override fun onWakeWordDetected(phrase: String) {
+                startVoiceCapture()
+            }
+
+            override fun onVoiceError(message: String) {
+                binding.chatVoiceStatus.text = message
+            }
+        })
+
+        lifecycleScope.launch {
+            locator.voiceEngine.state.collectLatest { st ->
+                binding.chatVoiceStatus.text = "Voice: $st"
+                binding.chatOrbView.setMode(
+                    when (st) {
+                        VoiceState.LISTENING, VoiceState.WAKE_STANDBY -> AnimatedAiOrbView.OrbMode.LISTENING
+                        VoiceState.SPEAKING -> AnimatedAiOrbView.OrbMode.SPEAKING
+                        else -> AnimatedAiOrbView.OrbMode.IDLE
+                    }
+                )
+            }
+        }
+
+        lifecycleScope.launch {
+            locator.voiceEngine.rmsLevel.collectLatest { rms ->
+                binding.chatOrbView.setVoiceAmplitude(rms)
+            }
+        }
+    }
+
+    private fun bindActions() {
+        binding.btnSend.setOnClickListener {
+            val text = binding.chatInputEdit.text.toString().trim()
+            if (text.isNotEmpty()) sendUserMessage(text)
+        }
+        binding.btnMic.setOnClickListener {
+            locator.voiceEngine.bargeInStopSpeaking() // immediate barge-in
+            checkMicAndListen()
+        }
+        binding.btnBargeInStop.setOnClickListener {
+            locator.voiceEngine.bargeInStopSpeaking()
+            locator.voiceEngine.stopListening()
+        }
+        binding.chipPersonaCycle.setOnClickListener {
+            lifecycleScope.launch {
+                val ids = PersonaRegistry.personas.map { it.id }
+                val curr = locator.preferences.current().activePersonaId
+                val next = ids[(ids.indexOf(curr) + 1) % ids.size]
+                val p = PersonaRegistry.getById(next)
+                locator.preferences.updateSettings {
+                    it.copy(activePersonaId = next, voicePitch = p.defaultPitch, voiceRate = p.defaultRate, voiceStyle = p.defaultVoiceStyle)
+                }
+            }
+        }
+        binding.chipContinuousVoice.setOnCheckedChangeListener { _, checked ->
+            lifecycleScope.launch {
+                locator.preferences.updateSettings { it.copy(continuousConversation = checked) }
+            }
+        }
+        binding.chipClearChat.setOnClickListener {
+            lifecycleScope.launch {
+                val persona = locator.preferences.current().activePersonaId
+                val newId = locator.database.conversationDao().insert(
+                    ConversationEntity(title = "Session ${System.currentTimeMillis() % 10000}", personaId = persona)
+                )
+                activeConversationId = newId
+                Toast.makeText(this@ChatVoiceActivity, "Started fresh conversation session.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun checkMicAndListen() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            startVoiceCapture()
+        } else {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    private fun startVoiceCapture() {
+        lifecycleScope.launch {
+            val continuous = locator.preferences.current().continuousConversation
+            locator.voiceEngine.startListening(wakeStandby = false, continuous = continuous)
+        }
+    }
+
+    private fun sendUserMessage(text: String) {
+        binding.chatInputEdit.setText("")
+        lifecycleScope.launch {
+            val settings = locator.preferences.current()
+            val convDao = locator.database.conversationDao()
+            convDao.insertMessage(
+                MessageEntity(conversationId = activeConversationId, role = "user", content = text, personaId = settings.activePersonaId)
+            )
+            convDao.touch(activeConversationId, text.take(40))
+            locator.memoryEngine.learnFromConversationTurn(text)
+
+            val intent = locator.intentRecognizer.classify(text)
+            if (binding.chipAgentMode.isChecked || intent == AgentIntent.AUTONOMOUS_APP_BUILD || intent == AgentIntent.APP_REVIEW_IMPROVEMENT || intent == AgentIntent.TOOL_ACTION) {
+                binding.chatOrbView.setMode(AnimatedAiOrbView.OrbMode.EXECUTING)
+                val plan = locator.taskPlanner.createPlan(text, intent)
+                val taskId = locator.multiStepExecutor.startTask(text.take(40), text, plan) { update ->
+                    runOnUiThread { binding.chatVoiceStatus.text = update }
+                }
+                val summary = "Planned ${plan.size} autonomous step(s) [Task ${taskId.take(8)}]:\n" +
+                    plan.joinToString("\n") { "${it.index + 1}. ${it.title} (${it.riskLevel})" }
+                convDao.insertMessage(
+                    MessageEntity(conversationId = activeConversationId, role = "assistant", content = summary, personaId = settings.activePersonaId, modelUsed = "agent-planner")
+                )
+                if (settings.voiceOutputEnabled) locator.voiceEngine.speak("Starting ${plan.size} step task plan.")
+                return@launch
+            }
+
+            binding.chatOrbView.setMode(AnimatedAiOrbView.OrbMode.THINKING)
+            binding.streamingPreviewText.visibility = View.VISIBLE
+            binding.streamingPreviewText.text = "..."
+            val buffer = StringBuilder()
+
+            locator.aiBrain.streamReply(activeConversationId, text).collectLatest { event ->
+                when (event) {
+                    is StreamEvent.Token -> {
+                        buffer.append(event.text)
+                        binding.streamingPreviewText.text = buffer.toString()
+                    }
+                    is StreamEvent.Completed -> {
+                        binding.streamingPreviewText.visibility = View.GONE
+                        binding.chatOrbView.setMode(AnimatedAiOrbView.OrbMode.IDLE)
+                        convDao.insertMessage(
+                            MessageEntity(
+                                conversationId = activeConversationId,
+                                role = "assistant",
+                                content = event.response.content,
+                                personaId = settings.activePersonaId,
+                                modelUsed = "${event.response.providerUsed.name}/${event.response.modelUsed}"
+                            )
+                        )
+                        if (settings.voiceOutputEnabled) {
+                            locator.voiceEngine.speak(event.response.content)
+                        }
+                    }
+                    is StreamEvent.Error -> {
+                        binding.streamingPreviewText.visibility = View.GONE
+                        binding.chatOrbView.setMode(AnimatedAiOrbView.OrbMode.IDLE)
+                        convDao.insertMessage(
+                            MessageEntity(
+                                conversationId = activeConversationId,
+                                role = "assistant",
+                                content = event.message,
+                                personaId = settings.activePersonaId,
+                                modelUsed = "error"
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        locator.voiceEngine.setCallback(null)
+        super.onDestroy()
+    }
+
+    private class MessageAdapter : RecyclerView.Adapter<MessageAdapter.VH>() {
+        private val items = mutableListOf<MessageEntity>()
+        fun submit(newItems: List<MessageEntity>) {
+            items.clear()
+            items.addAll(newItems)
+            notifyDataSetChanged()
+        }
+
+        class VH(val b: ItemMessageBinding) : RecyclerView.ViewHolder(b.root)
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
+            VH(ItemMessageBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+        override fun getItemCount(): Int = items.size
+
+        override fun onBindViewHolder(holder: VH, position: Int) {
+            val msg = items[position]
+            val isUser = msg.role == "user"
+            val parentLayout = holder.b.root as LinearLayout
+            parentLayout.gravity = if (isUser) Gravity.END else Gravity.START
+            holder.b.messageBubbleContainer.setBackgroundResource(
+                if (isUser) R.drawable.bg_bubble_user else R.drawable.bg_bubble_ai
+            )
+            holder.b.messageMetaText.text = if (isUser) "YOU" else "${msg.personaId} • ${msg.modelUsed ?: "core"}"
+            holder.b.messageBodyText.text = msg.content
+        }
+    }
+
+    companion object {
+        const val EXTRA_START_LISTENING = "start_listening"
+    }
+}
