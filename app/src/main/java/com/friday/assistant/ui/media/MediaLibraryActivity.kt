@@ -84,7 +84,13 @@ class MediaLibraryActivity : BaseFridayActivity() {
         lifecycleScope.launch {
             val url=withContext(Dispatchers.IO){resolveUrl(item.id,mode)}
             if(url==null){status.text="No compatible stream file found.";return@launch}
-            if(mode=="audio") playAudio(url,item.title) else {
+            if(mode=="audio") {
+                val track = KarenTrack(item.id, item.title, "Internet Archive", url, item.license,
+                    "https://archive.org/services/img/${item.id}")
+                KarenMusicStore.saveQueue(this@MediaLibraryActivity, listOf(track), 0)
+                MusicEngineService.play(this@MediaLibraryActivity, track)
+                startActivity(Intent(this@MediaLibraryActivity, MusicPlayerActivity::class.java))
+            } else {
                 video.visibility=View.VISIBLE; video.setVideoURI(Uri.parse(url))
                 video.setOnPreparedListener{it.start();status.text="Now streaming: ${item.title}"}
                 video.setOnErrorListener{_,what,extra->status.text="Video playback error $what/$extra";true}
