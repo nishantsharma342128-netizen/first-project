@@ -2,7 +2,7 @@ name: Android CI Build
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, karen-upgrade ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
@@ -28,5 +28,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: friday-debug-apk
+          name: karen-debug-apk
           path: app/build/outputs/apk/debug/*.apk
