@@ -296,7 +296,7 @@
                 android:layout_height="72dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="MUSIC &amp;\nMOVIES"
+                android:text="MUSIC &amp;&#10;MOVIES"
                 android:textSize="9sp"
                 app:cornerRadius="16dp" />
 
@@ -307,7 +307,7 @@
                 android:layout_height="72dp"
                 android:layout_marginHorizontal="4dp"
                 android:layout_weight="1"
-                android:text="APP\nBUILDER"
+                android:text="APP&#10;BUILDER"
                 android:textSize="9sp"
                 app:cornerRadius="16dp" />
 
@@ -318,7 +318,7 @@
                 android:layout_height="72dp"
                 android:layout_marginHorizontal="4dp"
                 android:layout_weight="1"
-                android:text="CODING\nSTUDIO"
+                android:text="CODING&#10;STUDIO"
                 android:textSize="9sp"
                 app:cornerRadius="16dp" />
 
@@ -329,7 +329,7 @@
                 android:layout_height="72dp"
                 android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:text="WEB\nSTUDIO"
+                android:text="WEB&#10;STUDIO"
                 android:textSize="9sp"
                 app:cornerRadius="16dp" />
         </LinearLayout>
@@ -347,7 +347,7 @@
                 android:layout_height="72dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="VIDEO\nSTUDIO"
+                android:text="VIDEO&#10;STUDIO"
                 android:textSize="9sp"
                 app:cornerRadius="16dp" />
 
