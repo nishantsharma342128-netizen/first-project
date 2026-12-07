@@ -192,7 +192,7 @@ class VoiceEngine(
                         scope.launch {
                             val wakePhrase = preferences.current().wakeWordPhrase.lowercase()
                             val lower = best.lowercase()
-                            if (lower.contains(wakePhrase) || lower.contains("friday") || lower.contains("jarvis") || lower.contains("isha")) {
+                            if (lower.contains(wakePhrase) || Regex("\\bkaren\\b").containsMatchIn(lower)) {
                                 callback?.onWakeWordDetected(best)
                                 _state.value = VoiceState.IDLE
                             } else if (wakeModeActive) {
