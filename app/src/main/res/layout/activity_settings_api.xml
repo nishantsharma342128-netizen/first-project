@@ -143,6 +143,14 @@
             android:background="@drawable/bg_input_neon" />
 
         <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/geminiLiveSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Gemini Live streaming microphone (uses Gemini API key)"
+            android:textColor="@color/friday_text_primary" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
             android:id="@+id/wakeWordSwitch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
