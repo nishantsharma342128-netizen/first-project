@@ -31,7 +31,13 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: |
+          for attempt in 1 2 3 4; do
+            if gradle assembleDebug; then exit 0; fi
+            echo "Build attempt $attempt failed; retrying after dependency rate-limit cooldown..."
+            sleep 25
+          done
+          exit 1
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
