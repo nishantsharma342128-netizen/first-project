@@ -1,0 +1,5 @@
+-keep class com.friday.assistant.data.local.entity.** { *; }
+-keep class com.friday.assistant.core.ai.model.** { *; }
+-keep class com.friday.assistant.core.agent.model.** { *; }
+-keepattributes Signature
+-keepattributes *Annotation*
