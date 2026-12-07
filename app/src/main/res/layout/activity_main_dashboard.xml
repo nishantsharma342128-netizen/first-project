@@ -166,7 +166,7 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <!-- Row 1 -->
+        <com.google.android.material.button.MaterialButton\n            android:id="@+id/navMediaLibrary"\n            style="@style/Widget.Material3.Button.TonalButton"\n            android:layout_width="match_parent"\n            android:layout_height="60dp"\n            android:layout_marginBottom="8dp"\n            android:text="Music &amp; Movies Library" />\n\n        <!-- Row 1 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
