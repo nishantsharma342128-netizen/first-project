@@ -31,6 +31,7 @@ class MediaLibraryActivity : BaseFridayActivity() {
     private lateinit var results: LinearLayout
     private lateinit var video: VideoView
     private var mode = "audio"
+    private var searchItems: List<Item> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +57,7 @@ class MediaLibraryActivity : BaseFridayActivity() {
         lifecycleScope.launch {
             val found=withContext(Dispatchers.IO){searchArchive(term,mode)}
             status.text=found.first
+            searchItems = found.second
             found.second.forEach { item ->
                 results.addView(Button(this@MediaLibraryActivity).apply {
                     text=item.title+"\n"+item.license; isAllCaps=false
@@ -83,15 +85,23 @@ class MediaLibraryActivity : BaseFridayActivity() {
     private fun openItem(item:Item) {
         status.text="Checking media files…"
         lifecycleScope.launch {
-            val url=withContext(Dispatchers.IO){resolveUrl(item.id,mode)}
-            if(url==null){status.text="No compatible stream file found.";return@launch}
             if(mode=="audio") {
-                val track = KarenTrack(item.id, item.title, "Internet Archive", url, item.license,
-                    "https://archive.org/services/img/${item.id}")
-                KarenMusicStore.saveQueue(this@MediaLibraryActivity, listOf(track), 0)
-                MusicEngineService.play(this@MediaLibraryActivity, track)
+                status.text="Preparing the listening queue…"
+                val prepared = withContext(Dispatchers.IO) {
+                    val candidates = (searchItems.ifEmpty { listOf(item) }).take(8)
+                    candidates.mapNotNull { candidate ->
+                        val stream = resolveUrl(candidate.id, "audio") ?: return@mapNotNull null
+                        KarenTrack(candidate.id, candidate.title, "Internet Archive", stream, candidate.license,
+                            "https://archive.org/services/img/${candidate.id}")
+                    }
+                }
+                if(prepared.isEmpty()){status.text="No compatible stream file found.";return@launch}
+                val selected = prepared.indexOfFirst { it.id == item.id }.coerceAtLeast(0)
+                MusicEngineService.playQueue(this@MediaLibraryActivity, prepared, selected)
                 startActivity(Intent(this@MediaLibraryActivity, MusicPlayerActivity::class.java))
             } else {
+                val url=withContext(Dispatchers.IO){resolveUrl(item.id,mode)}
+                if(url==null){status.text="No compatible stream file found.";return@launch}
                 video.visibility=View.VISIBLE; video.setVideoURI(Uri.parse(url))
                 video.setOnPreparedListener{it.start();status.text="Now streaming: ${item.title}"}
                 video.setOnErrorListener{_,what,extra->status.text="Video playback error $what/$extra";true}
