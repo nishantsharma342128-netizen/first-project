@@ -222,6 +222,23 @@ class ChatVoiceActivity : BaseFridayActivity() {
             convDao.touch(activeConversationId, text.take(40))
             locator.memoryEngine.learnFromConversationTurn(text)
 
+            val mediaRequest = resolveMediaVoiceRequest(text)
+            if (mediaRequest != null) {
+                val mediaType = if (mediaRequest.first == "audio") "music" else "movies"
+                val reply = if (mediaRequest.second.isBlank()) "Opening the $mediaType library."
+                    else "Searching the $mediaType library for ${mediaRequest.second}."
+                convDao.insertMessage(
+                    MessageEntity(conversationId = activeConversationId, role = "assistant", content = reply, personaId = settings.activePersonaId, modelUsed = "KAREN media voice")
+                )
+                if (settings.voiceOutputEnabled) locator.voiceEngine.speak(reply)
+                startActivity(
+                    Intent(this@ChatVoiceActivity, MediaLibraryActivity::class.java)
+                        .putExtra(MediaLibraryActivity.EXTRA_MODE, mediaRequest.first)
+                        .putExtra(MediaLibraryActivity.EXTRA_QUERY, mediaRequest.second)
+                )
+                return@launch
+            }
+
             val navigation = resolveModuleCommand(text)
             if (navigation != null) {
                 val reply = "Opening ${navigation.second}."
@@ -303,6 +320,30 @@ class ChatVoiceActivity : BaseFridayActivity() {
         }
     }
 
+    private fun resolveMediaVoiceRequest(raw: String): Pair<String, String>? {
+        val command = raw.lowercase()
+            .replace(Regex("[^a-z0-9 ]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .removePrefix("hey karen ")
+            .removePrefix("karen ")
+            .trim()
+        return when {
+            command == "play music" || command == "open music" || command == "open music library" ->
+                "audio" to ""
+            command == "play movies" || command == "open movies" || command == "open movies library" ->
+                "movies" to ""
+            command.startsWith("play song ") -> "audio" to command.removePrefix("play song ").trim()
+            command.startsWith("play music ") -> "audio" to command.removePrefix("play music ").trim()
+            command.startsWith("search song ") -> "audio" to command.removePrefix("search song ").trim()
+            command.startsWith("search music ") -> "audio" to command.removePrefix("search music ").trim()
+            command.startsWith("play movie ") -> "movies" to command.removePrefix("play movie ").trim()
+            command.startsWith("search movie ") -> "movies" to command.removePrefix("search movie ").trim()
+            command.startsWith("search movies ") -> "movies" to command.removePrefix("search movies ").trim()
+            else -> null
+        }
+    }
+
     private fun resolveModuleCommand(raw: String): Pair<Class<out Activity>, String>? {
         val command = raw.lowercase()
             .replace(Regex("[^a-z0-9 ]"), " ")
@@ -312,6 +353,8 @@ class ChatVoiceActivity : BaseFridayActivity() {
             .removePrefix("karen ")
             .removePrefix("please ")
             .trim()
+
+        if (command in setOf("open notifications", "show notifications", "open quick settings", "show quick settings", "go back", "press back", "back")) return null
 
         val isNavigation = command.startsWith("open ") || command.startsWith("go to ") ||
             command.startsWith("show ") || command.startsWith("launch ") ||
