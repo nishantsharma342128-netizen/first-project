@@ -1,29 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/friday_bg_void"
+    android:background="@drawable/bg_hero_gradient"
     android:orientation="vertical"
     android:padding="12dp">
 
-    <!-- Top Persona + Voice Orb Strip -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_glass_card"
+        android:background="@drawable/bg_glass_card_active"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="10dp">
+        android:padding="12dp">
 
         <com.friday.assistant.ui.common.AnimatedAiOrbView
             android:id="@+id/chatOrbView"
-            android:layout_width="48dp"
-            android:layout_height="48dp" />
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:contentDescription="KAREN voice activity orb" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -31,16 +32,17 @@
                 android:id="@+id/chatHeaderTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="FRIDAY • Hinglish / Multilingual"
+                android:text="KAREN • Voice Interface"
                 android:textColor="@color/friday_cyan"
-                android:textSize="14sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/chatVoiceStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Voice idle • Streaming ready"
+                android:layout_marginTop="4dp"
+                android:text="READY • SAY HEY KAREN"
                 android:textColor="@color/friday_text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -51,18 +53,17 @@
             android:layout_height="wrap_content"
             android:background="@drawable/bg_chip_neon"
             android:paddingHorizontal="10dp"
-            android:paddingVertical="6dp"
-            android:text="MUTE/STOP"
+            android:paddingVertical="8dp"
+            android:text="STOP"
             android:textColor="@color/friday_amber"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Mode Chips -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="9dp"
         android:scrollbars="none">
 
         <LinearLayout
@@ -75,7 +76,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
-                android:text="Persona: FRIDAY" />
+                android:text="KAREN" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipContinuousVoice"
@@ -91,7 +92,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
-                android:text="Autonomous Agent" />
+                android:text="Agent Mode" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipClearChat"
@@ -101,33 +102,34 @@
         </LinearLayout>
     </HorizontalScrollView>
 
-    <!-- Messages -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/chatRecyclerView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1" />
+        android:layout_marginTop="9dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="8dp" />
 
-    <!-- Streaming preview card -->
     <TextView
         android:id="@+id/streamingPreviewText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:background="@drawable/bg_bubble_ai"
-        android:padding="10dp"
+        android:padding="12dp"
         android:textColor="@color/friday_cyan"
         android:textSize="13sp"
         android:visibility="gone" />
 
-    <!-- Input Bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
+        android:background="@drawable/bg_glass_card"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:padding="7dp">
 
         <EditText
             android:id="@+id/chatInputEdit"
@@ -135,27 +137,32 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:background="@drawable/bg_input_neon"
-            android:hint="Ask in English, Hindi, Hinglish or command..."
+            android:hint="Talk to KAREN or type a command..."
             android:inputType="textMultiLine|textCapSentences"
             android:maxLines="4"
-            android:padding="12dp"
+            android:minHeight="48dp"
+            android:padding="11dp"
             android:textColor="@color/friday_text_primary"
             android:textColorHint="@color/friday_text_muted"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnMic"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
-            android:layout_marginStart="6dp"
-            android:text="MIC" />
+            android:layout_marginStart="5dp"
+            android:text="MIC"
+            android:textSize="10sp"
+            app:cornerRadius="14dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSend"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
-            android:layout_marginStart="6dp"
-            android:text="SEND" />
+            android:layout_marginStart="5dp"
+            android:text="SEND"
+            android:textSize="10sp"
+            app:cornerRadius="14dp" />
     </LinearLayout>
 </LinearLayout>
