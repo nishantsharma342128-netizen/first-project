@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/friday_bg_void">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="KAREN MEDIA • MUSIC &amp; MOVIES" android:textColor="@color/friday_cyan" android:textSize="18sp" android:textStyle="bold"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Openly licensed music and public-domain / Creative Commons media from Internet Archive." android:textColor="@color/friday_text_secondary" android:textSize="12sp"/>
+<EditText android:id="@+id/mediaQuery" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="Search song, artist or film" android:singleLine="true" android:padding="12dp" android:background="@drawable/bg_input_neon" android:textColor="@color/friday_text_primary" android:textColorHint="@color/friday_text_muted"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
+<com.google.android.material.button.MaterialButton android:id="@+id/searchMusicButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:text="Search Music"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/searchMoviesButton" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Search Movies"/>
+</LinearLayout>
+<com.google.android.material.button.MaterialButton android:id="@+id/stopMediaButton" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stop Playback"/>
+<TextView android:id="@+id/mediaStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="12dp" android:textColor="@color/friday_text_secondary" android:textSize="12sp"/>
+<VideoView android:id="@+id/mediaVideo" android:layout_width="match_parent" android:layout_height="220dp" android:visibility="gone"/>
+<LinearLayout android:id="@+id/mediaResults" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+</LinearLayout></ScrollView>
