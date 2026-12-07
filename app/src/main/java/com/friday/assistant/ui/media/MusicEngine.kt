@@ -69,6 +69,12 @@ object KarenMusicStore {
         writeList(c, "history", (listOf(track) + history(c).filterNot { it.id == track.id }).take(100))
     }
     fun isFavourite(c: Context, track: KarenTrack) = favourites(c).any { it.id == track.id }
+    fun disliked(c: Context): List<KarenTrack> = readList(c, "disliked")
+    fun isDisliked(c: Context, track: KarenTrack) = disliked(c).any { it.id == track.id }
+    fun dislike(c: Context, track: KarenTrack) {
+        writeList(c, "disliked", (listOf(track) + disliked(c).filterNot { it.id == track.id }).take(300))
+        writeList(c, "favourites", favourites(c).filterNot { it.id == track.id })
+    }
     fun shuffle(c: Context) = prefs(c).getBoolean("shuffle", false)
     fun setShuffle(c: Context, value: Boolean) { prefs(c).edit().putBoolean("shuffle", value).apply() }
     fun repeat(c: Context) = prefs(c).getInt("repeat", 0) // 0 off, 1 all, 2 one
@@ -134,13 +140,13 @@ class MusicEngineService : Service() {
             setOnPreparedListener {
                 isPrepared = true
                 it.start()
-                isPlaying = true
+                this@MusicEngineService.isPlaying = true
                 updateNotification()
                 listeners.toList().forEach { callback -> runCatching { callback() } }
             }
             setOnCompletionListener { next() }
             setOnErrorListener { _, what, extra ->
-                isPlaying = false
+                this@MusicEngineService.isPlaying = false
                 updateNotification("Playback error $what/$extra")
                 listeners.toList().forEach { callback -> runCatching { callback() } }
                 true
