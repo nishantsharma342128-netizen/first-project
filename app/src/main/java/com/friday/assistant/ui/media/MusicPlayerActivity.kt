@@ -115,6 +115,7 @@ class MusicPlayerActivity : BaseFridayActivity() {
         trackRow.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
         fav = button("♡", 28, Color.TRANSPARENT, Color.rgb(0, 229, 255)) { toggleFavourite() }
         trackRow.addView(fav, LinearLayout.LayoutParams(dp(48), dp(48)))
+        trackRow.addView(button("⊘", 22, Color.TRANSPARENT, Color.rgb(255, 120, 140)) { dislikeCurrent() }, LinearLayout.LayoutParams(dp(42), dp(48)))
         body.addView(trackRow, LinearLayout.LayoutParams(-1, -2))
 
         seek = SeekBar(this).apply {
@@ -180,6 +181,13 @@ class MusicPlayerActivity : BaseFridayActivity() {
         KarenMusicStore.toggleFavourite(this, track); render()
     }
 
+    private fun dislikeCurrent() {
+        val track = MusicEngineService.live?.track() ?: return
+        KarenMusicStore.dislike(this, track)
+        android.widget.Toast.makeText(this, "Noted. I will avoid this track in your mixes.", android.widget.Toast.LENGTH_SHORT).show()
+        MusicEngineService.command(this, MusicEngineService.ACTION_NEXT)
+    }
+
     private fun showSaved(list: List<KarenTrack>, heading: String) {
         if (list.isEmpty()) { android.widget.Toast.makeText(this, "No saved tracks yet", android.widget.Toast.LENGTH_SHORT).show(); return }
         val names = list.map { it.title }.toTypedArray()
@@ -241,14 +249,17 @@ class MusicPlayerActivity : BaseFridayActivity() {
     }
 
     private fun playForYouMix() {
-        val mix = (KarenMusicStore.favourites(this) + KarenMusicStore.history(this))
-            .distinctBy { it.id }.take(30)
+        val mix = KarenMusicIntelligence.forYou(
+            KarenMusicStore.favourites(this),
+            KarenMusicStore.history(this),
+            KarenMusicStore.disliked(this),
+            30
+        )
         if (mix.isEmpty()) {
             android.widget.Toast.makeText(this, "Listen to or favourite a few tracks first.", android.widget.Toast.LENGTH_SHORT).show()
             return
         }
-        val ordered = if (mix.size > 1) mix.shuffled() else mix
-        MusicEngineService.playQueue(this, ordered, 0)
+        MusicEngineService.playQueue(this, mix, 0)
     }
 
     private fun formatTime(ms: Int): String {
