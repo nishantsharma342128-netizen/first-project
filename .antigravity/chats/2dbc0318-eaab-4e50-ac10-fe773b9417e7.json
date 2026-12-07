@@ -88,6 +88,18 @@
       "created_at": "2026-12-07T04:07:11.388Z",
       "sender": "ios",
       "is_cancelled": false
+    },
+    {
+      "id": "4d7edf9f-a102-46cd-ab3a-ebe01c5ba265",
+      "role": "agent",
+      "content": "There isn't a pre-built `.apk` file saved directly in the repository, so you can download the installable Android app (**FRIDAY OS v2.0**) from your GitHub Actions build or build it from the source:\n\n### Option 1: Download the APK from GitHub Actions (Easiest, works from your phone)\nThis project includes a CI workflow ([android-build.yml](https://github.com/nishantsharma342128-netizen/first-project/blob/main/.github/workflows/android-build.yml)) that builds the Android APK automatically on every push to `main`.\n\n1. Open your connected GitHub repository in a browser (and **sign in to GitHub**—GitHub requires login to download workflow artifacts):\n   `https://github.com/nishantsharma342128-netizen/first-project`\n2. Tap the **Actions** tab.\n3. Open the latest **Android CI Build** run (if you don't see a completed run yet, select **Android CI Build** → **Run workflow** on `main` and wait for it to finish).\n4. Scroll down to **Artifacts** and download **`friday-debug-apk`**.\n5. Extract the downloaded `.zip` file, open the `.apk` inside on your Android device, and allow **Install unknown apps** if Android prompts you.\n\n---\n\n### Option 2: Download the Source & Build It Yourself\nAs noted in [README.md](https://github.com/nishantsharma342128-netizen/first-project/blob/main/README.md#L19-L22):\n- Download the project from GitHub (**Code → Download ZIP**) or use [FRIDAY-v2.0-Android.zip](https://github.com/nishantsharma342128-netizen/first-project/blob/main/FRIDAY-v2.0-Android.zip) in the repo.\n- Open it in **Android Studio (Hedgehog+)** or **CodeAssist** on Android (with **JDK 17** and **Android SDK 34**), then run **Build → Build APK(s)** (or run `gradle assembleDebug` from the project root).",
+      "status": "completed",
+      "model": "gemini-4-hydrogen-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": "2b994c00-a238-4837-8e0c-ca0f95f5c8e9",
+      "created_at": "2026-12-07T04:07:44.728Z",
+      "sender": "macOS",
+      "is_cancelled": false
     }
   ]
 }
