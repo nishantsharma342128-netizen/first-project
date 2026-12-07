@@ -8,6 +8,8 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Binder
+import android.os.Handler
+import android.os.Looper
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -87,6 +89,10 @@ class MusicEngineService : Service() {
     private var index = 0
     private var isPrepared = false
     private var isPlaying = false
+    private var vibeSeed: KarenTrack? = null
+    @Volatile private var refillInProgress = false
+    private var queueGeneration = 0
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val binder = LocalBinder()
 
     inner class LocalBinder : Binder() { fun service() = this@MusicEngineService }
@@ -98,6 +104,7 @@ class MusicEngineService : Service() {
         live = this
         queue = KarenMusicStore.queue(this)
         index = KarenMusicStore.index(this)
+        vibeSeed = queue.getOrNull(index) ?: queue.firstOrNull()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -110,11 +117,15 @@ class MusicEngineService : Service() {
                         queue = KarenMusicStore.queue(this).ifEmpty { listOf(track) }
                         index = queue.indexOfFirst { it.id == track.id }.takeIf { it >= 0 } ?: 0
                         KarenMusicStore.setIndex(this, index)
+                        vibeSeed = current()
+                        queueGeneration++
+                        refillInProgress = false
                         playCurrent()
                     }
                 } else {
                     queue = KarenMusicStore.queue(this)
                     index = KarenMusicStore.index(this)
+                    vibeSeed = current()
                     if (queue.isNotEmpty()) playCurrent()
                 }
             }
@@ -160,6 +171,31 @@ class MusicEngineService : Service() {
             }
         }
         listeners.toList().forEach { callback -> runCatching { callback() } }
+        maybeRefillSameVibe()
+    }
+
+    private fun maybeRefillSameVibe() {
+        if (KarenMusicStore.repeat(this) != 0 || queue.isEmpty() || queue.size - index - 1 > 2 || refillInProgress) return
+        val seed = vibeSeed ?: current() ?: return
+        val generation = queueGeneration
+        val seedId = seed.id
+        val excluded = (queue + KarenMusicStore.history(this) + KarenMusicStore.disliked(this)).map { it.id }.toSet()
+        refillInProgress = true
+        Thread {
+            val additions = KarenArchiveMusicSource.discoverSimilar(seed, excluded, 8)
+            mainHandler.post {
+                refillInProgress = false
+                if (generation != queueGeneration || vibeSeed?.id != seedId) return@post
+                val known = queue.map { it.id }.toSet()
+                val fresh = additions.filterNot { it.id in known }
+                if (fresh.isNotEmpty()) {
+                    queue = queue + fresh
+                    KarenMusicStore.saveQueue(this, queue, index)
+                    updateNotification("Added ${fresh.size} similar tracks")
+                    notifyChanged()
+                }
+            }
+        }.start()
     }
 
     fun pause() {
@@ -205,6 +241,9 @@ class MusicEngineService : Service() {
     fun setQueue(tracks: List<KarenTrack>, startIndex: Int = 0, autoplay: Boolean = true) {
         queue = tracks
         index = startIndex.coerceIn(0, (tracks.size - 1).coerceAtLeast(0))
+        vibeSeed = queue.getOrNull(index)
+        queueGeneration++
+        refillInProgress = false
         KarenMusicStore.saveQueue(this, queue, index)
         if (autoplay) playCurrent() else notifyChanged()
     }
