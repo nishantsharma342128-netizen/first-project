@@ -6,21 +6,31 @@ import androidx.lifecycle.lifecycleScope
 import com.friday.assistant.core.ai.model.AiRequest
 import com.friday.assistant.core.ai.model.ChatTurn
 import com.friday.assistant.core.ai.model.ModelCatalog
+import com.friday.assistant.core.security.SecureVault
 import com.friday.assistant.databinding.ActivityModelManagerBinding
 import com.friday.assistant.ui.common.BaseFridayActivity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONObject
+import java.util.concurrent.TimeUnit
 
 class ModelManagerActivity : BaseFridayActivity() {
-
     private lateinit var binding: ActivityModelManagerBinding
     private val routes = listOf("AUTO", "GROQ", "GEMINI", "OPENROUTER", "HUGGINGFACE", "OPENAI_COMPAT")
+    private val http = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(25, TimeUnit.SECONDS)
+        .build()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityModelManagerBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        binding.providerRouteSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, routes)
+        binding.providerRouteSpinner.adapter =
+            ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, routes)
 
         lifecycleScope.launch {
             val s = locator.preferences.current()
@@ -32,42 +42,83 @@ class ModelManagerActivity : BaseFridayActivity() {
             binding.openAiModelEdit.setText(s.openAiCompatModel)
         }
 
-        renderCatalog("Model catalog ready. Configure API keys in Settings. OpenRouter and Hugging Face use the OpenAI-compatible key field; choose their route here.")
-
+        renderCatalog("KAREN cloud model router ready. Add provider keys in Settings, then refresh models.")
         binding.btnSaveModels.setOnClickListener {
             lifecycleScope.launch {
+                val selected = routes[binding.providerRouteSpinner.selectedItemPosition]
+                val baseUrl = when (selected) {
+                    "OPENROUTER" -> "https://openrouter.ai/api/v1"
+                    "HUGGINGFACE" -> "https://router.huggingface.co/v1"
+                    else -> binding.openAiBaseUrlEdit.text.toString().trim()
+                        .ifBlank { "https://api.groq.com/openai/v1" }
+                }
                 locator.preferences.updateSettings {
                     it.copy(
-                        primaryProvider = routes[binding.providerRouteSpinner.selectedItemPosition],
+                        primaryProvider = selected,
                         groqModel = binding.groqModelEdit.text.toString().trim().ifBlank { it.groqModel },
                         codingModel = binding.codingModelEdit.text.toString().trim().ifBlank { it.codingModel },
                         geminiModel = binding.geminiModelEdit.text.toString().trim().ifBlank { it.geminiModel },
-                        openAiCompatBaseUrl = when (routes[binding.providerRouteSpinner.selectedItemPosition]) {\n                            "OPENROUTER" -> "https://openrouter.ai/api/v1"\n                            "HUGGINGFACE" -> "https://router.huggingface.co/v1"\n                            else -> binding.openAiBaseUrlEdit.text.toString().trim().ifBlank { it.openAiCompatBaseUrl }\n                        },
-                        openAiCompatModel = binding.openAiModelEdit.text.toString().trim().ifBlank { it.openAiCompatModel }
+                        openAiCompatBaseUrl = baseUrl,
+                        openAiCompatModel = binding.openAiModelEdit.text.toString().trim()
+                            .ifBlank { it.openAiCompatModel }
                     )
                 }
-                renderCatalog("Saved model routing configuration.")
+                renderCatalog("Saved routing: $selected. API key remains encrypted in Settings.")
             }
         }
 
         binding.btnTestModelRoute.setOnClickListener {
-            renderCatalog("Testing configured AI providers with live health ping...")
+            renderCatalog("Testing selected route and fallback...")
             lifecycleScope.launch {
-                val res = locator.modelRouter.complete(
-                    AiRequest(
-                        messages = listOf(ChatTurn("user", "Reply with exactly: FRIDAY ROUTER OK")),
-                        maxTokens = 32
-                    )
+                val result = locator.modelRouter.complete(
+                    AiRequest(messages = listOf(ChatTurn("user", "Reply exactly: KAREN ROUTER OK")), maxTokens = 32)
                 )
-                res.fold(
-                    onSuccess = { r ->
-                        renderCatalog("SUCCESS via ${r.providerUsed.displayName} (${r.modelUsed}) in ${r.latencyMs}ms (fallback=${r.fallbackOccurred}):\n${r.content}")
-                    },
-                    onFailure = { e ->
-                        renderCatalog("PING FAILED:\n${e.message}")
-                    }
+                result.fold(
+                    { renderCatalog("SUCCESS: ${it.providerUsed.displayName} / ${it.modelUsed} • ${it.latencyMs}ms\n${it.content}") },
+                    { renderCatalog("TEST FAILED: ${it.message}") }
                 )
             }
+        }
+
+        binding.btnRefreshModels.setOnClickListener {
+            renderCatalog("Fetching available model IDs from selected provider…")
+            lifecycleScope.launch {
+                val message = refreshModels()
+                renderCatalog(message)
+            }
+        }
+    }
+
+    private suspend fun refreshModels(): String = withContext(Dispatchers.IO) {
+        val settings = locator.preferences.current()
+        val selected = settings.primaryProvider
+        val (baseUrl, key) = when (selected) {
+            "OPENROUTER" -> "https://openrouter.ai/api/v1" to
+                locator.vault.getSecret(SecureVault.SecretKey.OPENAI_COMPAT_KEY)
+            "HUGGINGFACE" -> "https://router.huggingface.co/v1" to
+                locator.vault.getSecret(SecureVault.SecretKey.OPENAI_COMPAT_KEY)
+            "GROQ" -> "https://api.groq.com/openai/v1" to
+                locator.vault.getSecret(SecureVault.SecretKey.GROQ_API_KEY)
+            "OPENAI_COMPAT" -> settings.openAiCompatBaseUrl to
+                locator.vault.getSecret(SecureVault.SecretKey.OPENAI_COMPAT_KEY)
+            else -> return@withContext "Choose Groq, OpenRouter, Hugging Face, or OpenAI-Compatible to refresh that provider's model list."
+        }
+        if (key.isNullOrBlank()) return@withContext "API key missing. Add the selected provider key in Settings & API Vault."
+        val request = Request.Builder().url("${baseUrl.trimEnd('/')}/models")
+            .header("Authorization", "Bearer $key").get().build()
+        try {
+            http.newCall(request).execute().use { response ->
+                val raw = response.body?.string().orEmpty()
+                if (!response.isSuccessful) return@withContext "Model refresh failed (HTTP ${response.code}): ${raw.take(220)}"
+                val ids = JSONObject(raw).optJSONArray("data")
+                if (ids == null || ids.length() == 0) return@withContext "Provider responded, but did not return a model list. Enter a supported model ID manually."
+                val models = (0 until ids.length()).mapNotNull { ids.optJSONObject(it)?.optString("id") }
+                    .filter { it.isNotBlank() }.distinct().take(80)
+                "Fetched ${models.size} model IDs from $selected:\n" + models.joinToString("\n") { "• $it" } +
+                    "\n\nCopy a model ID into the model field above and save. Provider availability and free limits vary by account."
+            }
+        } catch (e: Exception) {
+            "Model refresh error: ${e.message ?: "Network error"}"
         }
     }
 
@@ -75,10 +126,11 @@ class ModelManagerActivity : BaseFridayActivity() {
         binding.modelCatalogText.text = buildString {
             appendLine(status)
             appendLine()
-            appendLine("Providers: Groq • Google Gemini • OpenRouter • Hugging Face Inference Providers • custom OpenAI-compatible")\n            appendLine("OpenRouter endpoint: https://openrouter.ai/api/v1")\n            appendLine("Hugging Face endpoint: https://router.huggingface.co/v1")\n            appendLine("Use a model ID supported by the selected provider; availability and free limits depend on your account.")\n            appendLine()\n            appendLine("Supported Cloud Catalog (lightweight 4GB-RAM friendly):")
-            ModelCatalog.defaultModels.forEach { m ->
-                appendLine("• ${m.displayName} [${m.category}] — ${m.id}")
-            }
+            appendLine("Cloud providers: Groq • Gemini • OpenRouter • Hugging Face • custom OpenAI-compatible")
+            appendLine("OpenRouter: https://openrouter.ai/api/v1")
+            appendLine("Hugging Face: https://router.huggingface.co/v1")
+            appendLine("Built-in starter models:")
+            ModelCatalog.defaultModels.forEach { appendLine("• ${it.displayName} — ${it.id}") }
         }
     }
 }
