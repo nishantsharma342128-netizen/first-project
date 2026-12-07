@@ -1,6 +1,11 @@
 package com.friday.assistant.ui.media
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.MediaStore
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
@@ -32,6 +37,9 @@ class MediaLibraryActivity : BaseFridayActivity() {
     private lateinit var video: VideoView
     private var mode = "audio"
     private var searchItems: List<Item> = emptyList()
+    private val localPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) loadLocalSongs() else status.text = "Allow music and audio access to browse phone songs."
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,6 +49,7 @@ class MediaLibraryActivity : BaseFridayActivity() {
         findViewById<Button>(R.id.searchMusicButton).setOnClickListener { mode = "audio"; search() }
         findViewById<Button>(R.id.searchMoviesButton).setOnClickListener { mode = "movies"; search() }
         findViewById<Button>(R.id.stopMediaButton).setOnClickListener { stopPlayback() }
+        findViewById<Button>(R.id.browsePhoneMusicButton).setOnClickListener { requestLocalSongs() }
         status.text = "Search openly licensed music and public-domain / Creative Commons films."
         mode = intent.getStringExtra(EXTRA_MODE)?.takeIf { it == "audio" || it == "movies" } ?: "audio"
         val voiceQuery = intent.getStringExtra(EXTRA_QUERY).orEmpty()
@@ -49,6 +58,43 @@ class MediaLibraryActivity : BaseFridayActivity() {
             search()
         }
     }
+    private fun requestLocalSongs() {
+        val permission = if (android.os.Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE
+        if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) loadLocalSongs()
+        else localPermission.launch(permission)
+    }
+
+    private fun loadLocalSongs() {
+        status.text = "Reading music from this phone…"
+        lifecycleScope.launch {
+            val tracks = withContext(Dispatchers.IO) {
+                val list = mutableListOf<KarenTrack>()
+                val projection = arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE,
+                    MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.IS_MUSIC)
+                contentResolver.query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, projection,
+                    "${MediaStore.Audio.Media.IS_MUSIC} != 0", null, MediaStore.Audio.Media.TITLE + " ASC")?.use { cursor ->
+                    val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+                    val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+                    val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+                    while (cursor.moveToNext() && list.size < 250) {
+                        val id = cursor.getLong(idCol)
+                        val uri = android.content.ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)
+                        list.add(KarenTrack("local:$id", cursor.getString(titleCol) ?: "Unknown track",
+                            cursor.getString(artistCol)?.takeUnless { it == "<unknown>" } ?: "On this phone",
+                            uri.toString(), "Local device", ""))
+                    }
+                }
+                list
+            }
+            if (tracks.isEmpty()) status.text = "No local audio tracks found."
+            else {
+                KarenMusicStore.saveQueue(this@MediaLibraryActivity, tracks, 0)
+                MusicEngineService.playQueue(this@MediaLibraryActivity, tracks, 0)
+                startActivity(Intent(this@MediaLibraryActivity, MusicPlayerActivity::class.java))
+            }
+        }
+    }
+
     private data class Item(val id:String,val title:String,val license:String)
     private fun search() {
         val term=query.text.toString().trim()
