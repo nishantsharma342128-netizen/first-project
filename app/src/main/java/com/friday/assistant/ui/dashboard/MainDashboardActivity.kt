@@ -46,13 +46,13 @@ class MainDashboardActivity : BaseFridayActivity() {
         lifecycleScope.launch {
             locator.preferences.settingsFlow.collectLatest { s ->
                 binding.activePersonaStatusText.text =
-                    "Persona: ${s.activePersonaId} • Route: ${s.primaryProvider} • Lang: ${s.languageMode}"
+                    "KAREN • Route: ${s.primaryProvider} • Lang: ${s.languageMode}"
             }
         }
 
         lifecycleScope.launch {
             locator.multiStepExecutor.snapshot.collectLatest { snap ->
-                binding.liveTaskTitleText.text = "Autonomous Agent: ${snap.title} [${snap.status}]"
+                binding.liveTaskTitleText.text = "KAREN • ${snap.title} [${snap.status}]"
                 binding.liveTaskStepText.text = if (snap.totalSteps > 0) {
                     "Step ${snap.currentStep}/${snap.totalSteps}: ${snap.currentStepLabel}"
                 } else {
