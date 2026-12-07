@@ -2,6 +2,9 @@ package com.friday.assistant.ui.creator
 
 import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.content.Intent
+import androidx.core.content.ContextCompat
+import com.friday.assistant.service.BackgroundVideoExportService
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
@@ -59,15 +62,15 @@ class CreatorStudioActivity : BaseFridayActivity() {
                 binding.creatorOutputText.text = "Import a video clip first."
                 return@setOnClickListener
             }
-            binding.creatorOutputText.text = "Muxing trimmed MP4 export..."
-            lifecycleScope.launch {
-                val trimClip = if (clip.totalDurationMs > 3000) clip.copy(endMs = clip.totalDurationMs - 500) else clip
-                val res = locator.creatorStudio.exportTrimmedMp4(trimClip)
-                binding.creatorOutputText.text = res.fold(
-                    onSuccess = { "Exported MP4 via Android MediaMuxer:\n${it.absolutePath}" },
-                    onFailure = { "MP4 export error: ${it.message}" }
-                )
-            }
+            val trimClip = if (clip.totalDurationMs > 3000) clip.copy(endMs = clip.totalDurationMs - 500) else clip
+            val task = Intent(this, BackgroundVideoExportService::class.java)
+                .putExtra(BackgroundVideoExportService.EXTRA_URI, trimClip.uriString)
+                .putExtra(BackgroundVideoExportService.EXTRA_NAME, trimClip.displayName)
+                .putExtra(BackgroundVideoExportService.EXTRA_START, trimClip.startMs)
+                .putExtra(BackgroundVideoExportService.EXTRA_END, trimClip.endMs)
+                .putExtra(BackgroundVideoExportService.EXTRA_TOTAL, trimClip.totalDurationMs)
+            ContextCompat.startForegroundService(this, task)
+            binding.creatorOutputText.text = "KAREN is exporting your MP4 in the background. You can leave this screen; a notification will appear when export finishes."
         }
 
         binding.btnRenderThumbnail.setOnClickListener {
