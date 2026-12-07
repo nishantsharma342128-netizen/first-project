@@ -27,7 +27,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.12"
-                    android:text="FRIDAY OS v2.0"
+                    android:text="KAREN AI"
                     android:textColor="@color/friday_cyan"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -74,7 +74,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Persona: FRIDAY • Provider: AUTO"
+                android:text="KAREN • Your Personal AI"
                 android:textColor="@color/friday_text_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -117,7 +117,7 @@
                 android:id="@+id/liveTaskTitleText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Autonomous Agent: Idle"
+                android:text="KAREN Task Monitor"
                 android:textColor="@color/friday_cyan"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -127,7 +127,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="No active multi-step execution. Launch App Builder or Chat Agent to begin."
+                android:text="No active multi-step execution. KAREN is ready. Choose a capability or talk to KAREN."
                 android:textColor="@color/friday_text_secondary"
                 android:textSize="12sp" />
 
@@ -161,7 +161,7 @@
             android:layout_marginTop="16dp"
             android:layout_marginBottom="8dp"
             android:letterSpacing="0.08"
-            android:text="AI STUDIOS &amp; SYSTEM MODULES"
+            android:text="KAREN CAPABILITIES"
             android:textColor="@color/friday_text_secondary"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -187,7 +187,7 @@
                 android:layout_width="0dp"
                 android:layout_height="68dp"
                 android:layout_weight="1"
-                android:text="EDITH\nCoding Studio" />
+                android:text="KAREN\nCoding Studio" />
         </LinearLayout>
 
         <!-- Row 2 -->
@@ -237,7 +237,7 @@
                 android:layout_width="0dp"
                 android:layout_height="64dp"
                 android:layout_weight="1"
-                android:text="Personas &amp;\nISHA Buddy" />
+                android:text="KAREN\nIdentity" />
         </LinearLayout>
 
         <!-- Row 4 -->
