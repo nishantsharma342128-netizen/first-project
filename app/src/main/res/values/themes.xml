@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Friday" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/friday_cyan</item>
+        <item name="colorOnPrimary">@color/friday_bg_void</item>
+        <item name="colorPrimaryContainer">@color/friday_blue_soft</item>
+        <item name="colorOnPrimaryContainer">@color/friday_text_primary</item>
+        <item name="colorSecondary">@color/friday_purple</item>
+        <item name="colorOnSecondary">@color/friday_text_primary</item>
+        <item name="android:colorBackground">@color/friday_bg_void</item>
+        <item name="colorSurface">@color/friday_surface_card</item>
+        <item name="colorOnSurface">@color/friday_text_primary</item>
+        <item name="colorSurfaceVariant">@color/friday_surface_elevated</item>
+        <item name="colorOnSurfaceVariant">@color/friday_text_secondary</item>
+        <item name="colorError">@color/friday_crimson</item>
+        <item name="android:statusBarColor">@color/friday_bg_void</item>
+        <item name="android:navigationBarColor">@color/friday_bg_void</item>
+        <item name="android:windowBackground">@color/friday_bg_void</item>
+    </style>
+
+    <style name="FridayGlassCard">
+        <item name="android:background">@drawable/bg_glass_card</item>
+        <item name="android:padding">16dp</item>
+    </style>
+</resources>

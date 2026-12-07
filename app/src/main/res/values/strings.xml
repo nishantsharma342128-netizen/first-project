@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FRIDAY OS</string>
+    <string name="app_subtitle">Autonomous Personal AI Operating System</string>
+    <string name="accessibility_service_label">FRIDAY Screen &amp; Automation Agent</string>
+    <string name="accessibility_service_description">Allows FRIDAY to inspect screen context, read visible text, and perform user-approved navigation or messaging gestures.</string>
+    <string name="widget_tap_prompt">Ask FRIDAY anything or tap mic...</string>
+    <string name="status_idle">CORE ONLINE • APPROVAL MODE</string>
+    <string name="status_listening">LISTENING • BARGE-IN READY</string>
+    <string name="status_thinking">REASONING • ROUTING TOOLS</string>
+    <string name="status_executing">EXECUTING • CHECKPOINTED</string>
+    <string name="approval_required_title">Human Approval Required</string>
+    <string name="btn_approve">Approve &amp; Execute</string>
+    <string name="btn_deny">Deny</string>
+</resources>
