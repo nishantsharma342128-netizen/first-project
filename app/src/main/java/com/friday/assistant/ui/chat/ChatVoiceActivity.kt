@@ -387,9 +387,53 @@ class ChatVoiceActivity : BaseFridayActivity() {
             command in setOf("shuffle off", "turn shuffle off") -> {
                 KarenMusicStore.setShuffle(this, false); "Shuffle off kar diya."
             }
-            command in setOf("repeat music", "repeat mode", "repeat on") -> {
+            command in setOf("repeat music", "repeat mode", "repeat on", "repeat badhao") -> {
                 KarenMusicStore.setRepeat(this, (KarenMusicStore.repeat(this) + 1) % 3)
                 when (KarenMusicStore.repeat(this)) { 1 -> "Repeat all on."; 2 -> "Repeat one on."; else -> "Repeat off." }
+            }
+            command in setOf("open player", "open music player", "show player", "now playing screen", "player kholo", "music player kholo") -> {
+                startActivity(Intent(this, MusicPlayerActivity::class.java))
+                "Music player khol diya."
+            }
+            command in setOf("what is playing", "whats playing", "what song is playing", "which song is playing", "now playing", "kaunsa gaana chal raha hai", "kya chal raha hai") -> {
+                val track = service?.track()
+                if (track == null) "Abhi koi gaana nahi chal raha."
+                else "Abhi " + track.title + " chal raha hai" + (if (track.artist.isNotBlank()) " by " + track.artist else "") + "."
+            }
+            command in setOf("dislike this song", "i dont like this song", "dont like this song", "skip and dislike", "ye gaana pasand nahi", "yeh gaana pasand nahi", "isko mat chalana", "bekar gaana") -> {
+                val track = service?.track()
+                if (track == null) "Abhi koi gaana nahi chal raha."
+                else {
+                    KarenMusicStore.dislike(this, track)
+                    MusicEngineService.command(this, MusicEngineService.ACTION_NEXT)
+                    "Samajh gaya. Is gaane ko tumhari recommendations se hata diya."
+                }
+            }
+            command in setOf("play history", "play my history", "play recently played", "recent songs chalao", "history ke gaane chalao") -> {
+                val saved = KarenMusicStore.history(this).filterNot { KarenMusicStore.isDisliked(this, it) }
+                if (saved.isEmpty()) "Abhi listening history khaali hai."
+                else {
+                    MusicEngineService.playQueue(this, saved, 0)
+                    startActivity(Intent(this, MusicPlayerActivity::class.java))
+                    "Recently played gaane chala raha hoon."
+                }
+            }
+            command in setOf("play for you", "play my mix", "my mix chalao", "mere liye gaane chalao", "recommendations chalao", "personalised mix") -> {
+                val mix = KarenMusicIntelligence.forYou(KarenMusicStore.favourites(this), KarenMusicStore.history(this), KarenMusicStore.disliked(this), 30)
+                if (mix.isEmpty()) "Pehle kuch gaane suno ya favourites mein add karo, phir main tumhara mix bana dunga."
+                else {
+                    MusicEngineService.playQueue(this, mix, 0)
+                    startActivity(Intent(this, MusicPlayerActivity::class.java))
+                    "Tumhara personalised music mix chala raha hoon."
+                }
+            }
+            command in setOf("volume up", "increase volume", "music volume up", "awaaz badhao", "volume badhao", "sound tez karo") -> {
+                getSystemService(android.media.AudioManager::class.java)?.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_RAISE, android.media.AudioManager.FLAG_SHOW_UI)
+                "Music volume badha diya."
+            }
+            command in setOf("volume down", "decrease volume", "music volume down", "awaaz kam karo", "volume kam karo", "sound dheema karo") -> {
+                getSystemService(android.media.AudioManager::class.java)?.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_LOWER, android.media.AudioManager.FLAG_SHOW_UI)
+                "Music volume kam kar diya."
             }
             else -> null
         }
