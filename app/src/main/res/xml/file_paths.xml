@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="friday_projects" path="projects/" />
+    <files-path name="friday_exports" path="exports/" />
+    <files-path name="friday_media" path="media/" />
+    <cache-path name="friday_cache" path="." />
+</paths>
