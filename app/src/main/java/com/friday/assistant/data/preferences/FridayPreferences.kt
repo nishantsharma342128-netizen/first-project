@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.map
 private val Context.fridayDataStore: DataStore<Preferences> by preferencesDataStore(name = "friday_settings")
 
 data class FridayUserSettings(
-    val activePersonaId: String = "FRIDAY",
+    val activePersonaId: String = "KAREN",
     val primaryProvider: String = "AUTO", // AUTO, GROQ, GEMINI, OPENAI_COMPAT
     val groqModel: String = "llama-3.3-70b-versatile",
     val geminiModel: String = "gemini-2.0-flash",
@@ -24,7 +24,7 @@ data class FridayUserSettings(
     val openAiCompatModel: String = "llama-3.3-70b-versatile",
     val languageMode: String = "AUTO_HINGLISH", // AUTO_HINGLISH, ENGLISH, HINDI
     val wakeWordEnabled: Boolean = false,
-    val wakeWordPhrase: String = "hey friday",
+    val wakeWordPhrase: String = "hey karen",
     val continuousConversation: Boolean = true,
     val bargeInEnabled: Boolean = true,
     val voiceOutputEnabled: Boolean = true,
@@ -64,7 +64,7 @@ class FridayPreferences(private val context: Context) {
 
     val settingsFlow: Flow<FridayUserSettings> = context.fridayDataStore.data.map { prefs ->
         FridayUserSettings(
-            activePersonaId = prefs[Keys.ACTIVE_PERSONA] ?: "FRIDAY",
+            activePersonaId = prefs[Keys.ACTIVE_PERSONA] ?: "KAREN",
             primaryProvider = prefs[Keys.PRIMARY_PROVIDER] ?: "AUTO",
             groqModel = prefs[Keys.GROQ_MODEL] ?: "llama-3.3-70b-versatile",
             geminiModel = prefs[Keys.GEMINI_MODEL] ?: "gemini-2.0-flash",
@@ -73,7 +73,7 @@ class FridayPreferences(private val context: Context) {
             openAiCompatModel = prefs[Keys.OPENAI_MODEL] ?: "llama-3.3-70b-versatile",
             languageMode = prefs[Keys.LANGUAGE_MODE] ?: "AUTO_HINGLISH",
             wakeWordEnabled = prefs[Keys.WAKE_WORD_ENABLED] ?: false,
-            wakeWordPhrase = prefs[Keys.WAKE_WORD_PHRASE] ?: "hey friday",
+            wakeWordPhrase = prefs[Keys.WAKE_WORD_PHRASE] ?: "hey karen",
             continuousConversation = prefs[Keys.CONTINUOUS_CONVERSATION] ?: true,
             bargeInEnabled = prefs[Keys.BARGE_IN_ENABLED] ?: true,
             voiceOutputEnabled = prefs[Keys.VOICE_OUTPUT_ENABLED] ?: true,
