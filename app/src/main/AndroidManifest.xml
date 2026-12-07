@@ -75,7 +75,7 @@
             </intent-filter>
         </activity>
 
-        <!-- 2. Chat and Voice Assistant -->
+        <activity android:name=".ui.media.MediaLibraryActivity" android:exported="false" />\n\n        <!-- 2. Chat and Voice Assistant -->
         <activity
             android:name=".ui.chat.ChatVoiceActivity"
             android:exported="true"
