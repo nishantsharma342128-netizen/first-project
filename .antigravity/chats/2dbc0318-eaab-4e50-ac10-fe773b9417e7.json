@@ -76,6 +76,18 @@
       "created_at": "2026-12-07T04:01:43.014Z",
       "sender": "macOS",
       "is_cancelled": false
+    },
+    {
+      "id": "2b994c00-a238-4837-8e0c-ca0f95f5c8e9",
+      "role": "user",
+      "content": "how can I download the app",
+      "status": "pending",
+      "model": "gemini-4-hydrogen-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-07T04:07:11.388Z",
+      "sender": "ios",
+      "is_cancelled": false
     }
   ]
 }
