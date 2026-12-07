@@ -170,7 +170,7 @@ class MusicPlayerActivity : BaseFridayActivity() {
             LinearLayout.LayoutParams(0, dp(42), 1f))
         body.addView(chips, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
-        body.addView(text("UP NEXT", 12f, Color.rgb(0, 229, 255), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24); bottomMargin = dp(8) })
+        body.addView(text("UP NEXT • SAME-VIBE AUTOPLAY", 12f, Color.rgb(0, 229, 255), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24); bottomMargin = dp(8) })
         queueBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = card(); setPadding(dp(12), dp(8), dp(12), dp(8)) }
         body.addView(queueBox, LinearLayout.LayoutParams(-1, -2))
         render()
