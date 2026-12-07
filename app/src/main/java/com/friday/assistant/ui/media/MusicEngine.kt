@@ -105,7 +105,11 @@ class MusicEngineService : Service() {
                         KarenMusicStore.setIndex(this, index)
                         playCurrent()
                     }
-                } else if (queue.isNotEmpty()) playCurrent()
+                } else {
+                    queue = KarenMusicStore.queue(this)
+                    index = KarenMusicStore.index(this)
+                    if (queue.isNotEmpty()) playCurrent()
+                }
             }
             ACTION_PAUSE -> pause()
             ACTION_TOGGLE -> if (isPlaying) pause() else resume()
@@ -263,6 +267,12 @@ class MusicEngineService : Service() {
         fun play(context: Context, track: KarenTrack) {
             val i = Intent(context, MusicEngineService::class.java).setAction(ACTION_PLAY)
                 .putExtra(EXTRA_TRACK, track.json().toString())
+            context.startForegroundService(i)
+        }
+        fun playQueue(context: Context, tracks: List<KarenTrack>, startIndex: Int = 0) {
+            if (tracks.isEmpty()) return
+            KarenMusicStore.saveQueue(context, tracks, startIndex)
+            val i = Intent(context, MusicEngineService::class.java).setAction(ACTION_PLAY)
             context.startForegroundService(i)
         }
     }
