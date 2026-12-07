@@ -77,6 +77,7 @@
 
         <activity android:name=".ui.media.MediaLibraryActivity" android:exported="false" />
         <activity android:name=".ui.media.MusicPlayerActivity" android:exported="false" />
+        <activity android:name=".ui.media.KarenVideoPlayerActivity" android:exported="false" />
         <service
             android:name=".ui.media.MusicEngineService"
             android:enabled="true"
