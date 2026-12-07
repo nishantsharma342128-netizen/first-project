@@ -64,7 +64,7 @@ class FridayPreferences(private val context: Context) {
 
     val settingsFlow: Flow<FridayUserSettings> = context.fridayDataStore.data.map { prefs ->
         FridayUserSettings(
-            activePersonaId = prefs[Keys.ACTIVE_PERSONA] ?: "KAREN",
+            activePersonaId = (prefs[Keys.ACTIVE_PERSONA] ?: "KAREN").let { id -> if (id in setOf("FRIDAY", "JARVIS", "EDITH", "ISHA")) "KAREN" else id },
             primaryProvider = prefs[Keys.PRIMARY_PROVIDER] ?: "AUTO",
             groqModel = prefs[Keys.GROQ_MODEL] ?: "llama-3.3-70b-versatile",
             geminiModel = prefs[Keys.GEMINI_MODEL] ?: "gemini-2.0-flash",
