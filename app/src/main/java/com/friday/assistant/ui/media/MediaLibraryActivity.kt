@@ -1,0 +1,114 @@
+package com.friday.assistant.ui.media
+
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.VideoView
+import androidx.lifecycle.lifecycleScope
+import com.friday.assistant.R
+import com.friday.assistant.ui.common.BaseFridayActivity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONObject
+import java.net.URLEncoder
+import java.util.concurrent.TimeUnit
+
+class MediaLibraryActivity : BaseFridayActivity() {
+    private val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
+    private var player: MediaPlayer? = null
+    private lateinit var query: EditText
+    private lateinit var status: TextView
+    private lateinit var results: LinearLayout
+    private lateinit var video: VideoView
+    private var mode = "audio"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_media_library)
+        query = findViewById(R.id.mediaQuery); status = findViewById(R.id.mediaStatus)
+        results = findViewById(R.id.mediaResults); video = findViewById(R.id.mediaVideo)
+        findViewById<Button>(R.id.searchMusicButton).setOnClickListener { mode = "audio"; search() }
+        findViewById<Button>(R.id.searchMoviesButton).setOnClickListener { mode = "movies"; search() }
+        findViewById<Button>(R.id.stopMediaButton).setOnClickListener { stopPlayback() }
+        status.text = "Search openly licensed music and public-domain / Creative Commons films."
+    }
+    private data class Item(val id:String,val title:String,val license:String)
+    private fun search() {
+        val term=query.text.toString().trim()
+        if(term.isEmpty()){query.error="Enter a title or keyword";return}
+        stopPlayback(); results.removeAllViews(); status.text="Searching Internet Archive…"
+        lifecycleScope.launch {
+            val found=withContext(Dispatchers.IO){searchArchive(term,mode)}
+            status.text=found.first
+            found.second.forEach { item ->
+                results.addView(Button(this@MediaLibraryActivity).apply {
+                    text=item.title+"\n"+item.license; isAllCaps=false
+                    setOnClickListener{openItem(item)}
+                })
+            }
+        }
+    }
+    private fun searchArchive(term:String,type:String):Pair<String,List<Item>> = try {
+        val q=URLEncoder.encode("mediatype:$type AND title:(\""+term.replace("\""," ")+"\")","UTF-8")
+        val req=Request.Builder().url("https://archive.org/advancedsearch.php?q=$q&fl[]=identifier,title,licenseurl&rows=30&page=1&output=json").build()
+        http.newCall(req).execute().use { res ->
+            if(!res.isSuccessful) return "Archive search failed (HTTP ${res.code})." to emptyList()
+            val docs=JSONObject(res.body?.string().orEmpty()).getJSONObject("response").getJSONArray("docs")
+            val items=(0 until docs.length()).mapNotNull { i ->
+                val d=docs.getJSONObject(i); val id=d.optString("identifier")
+                val lic=d.optString("licenseurl")
+                val ok=lic.contains("publicdomain",true)||lic.contains("creativecommons.org",true)||lic.contains("cc0",true)
+                if(id.isBlank()||!ok)null else Item(id,d.optString("title",id),lic)
+            }
+            "Found ${items.size} openly licensed results. Rights are based on uploader metadata." to items
+        }
+    } catch(e:Exception) { "Search error: ${e.message ?: "Network unavailable"}" to emptyList() }
+
+    private fun openItem(item:Item) {
+        status.text="Checking media files…"
+        lifecycleScope.launch {
+            val url=withContext(Dispatchers.IO){resolveUrl(item.id,mode)}
+            if(url==null){status.text="No compatible stream file found.";return@launch}
+            if(mode=="audio") playAudio(url,item.title) else {
+                video.visibility=View.VISIBLE; video.setVideoURI(Uri.parse(url))
+                video.setOnPreparedListener{it.start();status.text="Now streaming: ${item.title}"}
+                video.setOnErrorListener{_,what,extra->status.text="Video playback error $what/$extra";true}
+            }
+        }
+    }
+    private fun resolveUrl(id:String,type:String):String?=try{
+        val req=Request.Builder().url("https://archive.org/metadata/$id").build()
+        http.newCall(req).execute().use { res ->
+            if(!res.isSuccessful)return null
+            val files=JSONObject(res.body?.string().orEmpty()).getJSONArray("files")
+            val exts=if(type=="audio")listOf(".mp3",".ogg",".m4a")else listOf(".mp4",".webm",".ogv")
+            val name=(0 until files.length()).asSequence().map{files.getJSONObject(it)}
+                .filter{f->exts.any{f.optString("name").lowercase().endsWith(it)}}
+                .filter{it.optString("source")!="metadata"}.sortedBy{it.optString("name").length}
+                .map{it.optString("name")}.firstOrNull()?:return null
+            "https://archive.org/download/$id/"+Uri.encode(name)
+        }
+    }catch(_:Exception){null}
+    private fun playAudio(url:String,title:String){
+        stopPlayback();status.text="Buffering: $title"
+        player=MediaPlayer().apply{
+            setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            setDataSource(url);setOnPreparedListener{start();status.text="Now playing: $title"}
+            setOnErrorListener{_,w,e->status.text="Audio error $w/$e";true};prepareAsync()
+        }
+    }
+    private fun stopPlayback(){
+        runCatching{player?.stop()};player?.release();player=null
+        if(::video.isInitialized){video.stopPlayback();video.visibility=View.GONE}
+    }
+    override fun onStop(){stopPlayback();super.onStop()}
+}
