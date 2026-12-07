@@ -45,7 +45,7 @@ class ModelRouter(
         if (routeChain.isEmpty()) {
             return@withContext Result.failure(
                 IllegalStateException(
-                    "No AI API key configured. Open Settings & API Configuration to add a Groq, Gemini, or OpenAI-compatible API key."
+                    "No AI API key configured. Add a Groq, Gemini, OpenRouter, Hugging Face, or compatible API key in Settings."
                 )
             )
         }
@@ -187,7 +187,7 @@ class ModelRouter(
                 if (hasGroq) preferred.add(AiProvider.GROQ to groqModel)
                 if (hasOpenAi) preferred.add(AiProvider.OPENAI_COMPAT to settings.openAiCompatModel)
             }
-            "OPENAI_COMPAT" -> {
+            "OPENAI_COMPAT", "OPENROUTER", "HUGGINGFACE" -> {
                 if (hasOpenAi) preferred.add(AiProvider.OPENAI_COMPAT to settings.openAiCompatModel)
                 if (hasGroq) preferred.add(AiProvider.GROQ to groqModel)
                 if (hasGemini) preferred.add(AiProvider.GEMINI to settings.geminiModel)
