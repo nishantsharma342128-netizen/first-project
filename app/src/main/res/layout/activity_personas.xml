@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="AI PERSONAS &amp; ISHA DESK BUDDY"
+            android:text="KAREN • ASSISTANT IDENTITY"
             android:textColor="@color/friday_cyan"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:gravity="center"
-                android:text="ISHA Desk Buddy • Interactive Companion"
+                android:text="KAREN • One assistant, all capabilities"
                 android:textColor="@color/friday_text_primary"
                 android:textSize="13sp" />
 
@@ -101,7 +101,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Activate FRIDAY (Personal AI OS)" />
+            android:text="Use KAREN • Personal AI System" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSelectJarvis"
@@ -109,7 +109,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Activate JARVIS (Tactical Strategist)" />
+            android:text="JARVIS" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSelectEdith"
@@ -117,7 +117,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Activate EDITH (Autonomous Engineer)" />
+            android:text="EDITH" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSelectIsha"
@@ -125,6 +125,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Activate ISHA (Warm Companion &amp; Desk Buddy)" />
+            android:text="ISHA" />
     </LinearLayout>
 </ScrollView>
