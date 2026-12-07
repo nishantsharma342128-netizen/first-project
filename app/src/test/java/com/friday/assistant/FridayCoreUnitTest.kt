@@ -29,10 +29,10 @@ class FridayCoreUnitTest {
     }
 
     @Test
-    fun personaRegistry_containsAllFourPersonas() {
+    fun personaRegistry_exposesOnlyKAREN() {
         val ids = PersonaRegistry.personas.map { it.id }.toSet()
-        assertTrue(ids.containsAll(setOf("FRIDAY", "JARVIS", "EDITH", "ISHA")))
-        assertEquals("FRIDAY", PersonaRegistry.getById("UNKNOWN_ID").id)
+        assertEquals(setOf("KAREN"), ids)
+        assertEquals("KAREN", PersonaRegistry.getById("UNKNOWN_ID").id)
         PersonaRegistry.personas.forEach { persona ->
             assertTrue(persona.systemPrompt.isNotBlank())
             assertTrue(persona.greeting.isNotBlank())
