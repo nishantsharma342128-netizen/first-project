@@ -1,6 +1,9 @@
 package com.friday.assistant.ui.webstudio
 
 import android.os.Bundle
+import android.content.Intent
+import androidx.core.content.ContextCompat
+import com.friday.assistant.service.BackgroundBuildService
 import android.widget.ArrayAdapter
 import androidx.lifecycle.lifecycleScope
 import com.friday.assistant.core.webstudio.WebsiteStudioEngine
@@ -34,21 +37,14 @@ class WebsiteStudioActivity : BaseFridayActivity() {
             val seo = binding.siteSeoEdit.text.toString().trim().ifBlank { "AI assistant, Android automation, FRIDAY OS" }
             val template = templates[binding.siteTemplateSpinner.selectedItemPosition]
 
-            binding.siteStatusText.text = "Generating website with SEO manifest..."
-            lifecycleScope.launch {
-                val res = locator.websiteStudio.createWebsite(name, desc, seo, template)
-                res.fold(
-                    onSuccess = { proj ->
-                        lastProject = proj
-                        val indexFile = File(proj.rootPath, "index.html")
-                        binding.sitePreviewWebView.loadUrl("file://${indexFile.absolutePath}")
-                        binding.siteStatusText.text = "Live preview loaded from ${indexFile.absolutePath}"
-                    },
-                    onFailure = {
-                        binding.siteStatusText.text = "Website generation error: ${it.message}"
-                    }
-                )
-            }
+            val task = Intent(this, BackgroundBuildService::class.java)
+                .setAction(BackgroundBuildService.ACTION_WEBSITE)
+                .putExtra(BackgroundBuildService.EXTRA_NAME, name)
+                .putExtra(BackgroundBuildService.EXTRA_DESC, desc)
+                .putExtra(BackgroundBuildService.EXTRA_SEO, seo)
+                .putExtra(BackgroundBuildService.EXTRA_TEMPLATE, templates.indexOf(template))
+            ContextCompat.startForegroundService(this, task)
+            binding.siteStatusText.text = "KAREN is generating the website in the background. You can leave this screen; a notification will appear when it is ready."
         }
 
         binding.btnPublishGitHub.setOnClickListener {
