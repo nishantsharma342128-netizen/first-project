@@ -26,7 +26,7 @@ class FridayAssistantService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION_ID, buildNotification("FRIDAY Core Online • Listening standby"))
+        startForeground(NOTIFICATION_ID, buildNotification("KAREN Core Online • Listening standby"))
 
         val locator = FridayApplication.instance.locator
         scope.launch {
@@ -66,7 +66,7 @@ class FridayAssistantService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, FridayApplication.CHANNEL_ASSISTANT)
-            .setContentTitle("FRIDAY OS")
+            .setContentTitle("KAREN OS")
             .setContentText(statusText)
             .setSmallIcon(R.drawable.ic_friday_orb)
             .setContentIntent(openIntent)
