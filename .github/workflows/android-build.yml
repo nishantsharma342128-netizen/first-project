@@ -1,5 +1,9 @@
 name: Android CI Build
 
+concurrency:
+  group: karen-android-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [ main, master, karen-upgrade ]
