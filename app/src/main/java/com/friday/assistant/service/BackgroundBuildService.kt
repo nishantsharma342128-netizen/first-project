@@ -92,6 +92,7 @@ class BackgroundBuildService : Service() {
     }
 
     private fun finishNotification(title: String, details: String) {
+        stopForeground(STOP_FOREGROUND_REMOVE)
         val done = NotificationCompat.Builder(this, FridayApplication.CHANNEL_TASKS)
             .setSmallIcon(R.drawable.ic_friday_orb)
             .setContentTitle(title)
