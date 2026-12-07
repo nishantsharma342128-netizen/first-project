@@ -37,6 +37,7 @@ import com.friday.assistant.ui.dashboard.MainDashboardActivity
 import com.friday.assistant.ui.history.TaskHistoryActivity
 import com.friday.assistant.ui.media.MediaLibraryActivity
 import com.friday.assistant.ui.media.KarenMusicStore
+import com.friday.assistant.ui.media.KarenMusicIntelligence
 import com.friday.assistant.ui.media.MusicEngineService
 import com.friday.assistant.ui.media.MusicPlayerActivity
 import com.friday.assistant.ui.memory.MemoryManagerActivity
